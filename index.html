@@ -956,7 +956,7 @@ function startPose(key) {
 }
 
 /* ---------- Choosing a verse and a posture ---------- */
-var state = { moods: [], energy: 'steady', verse: null, pose: null, seenV: [], seenP: [], char: 'arun', charPref: 'alt' };
+var state = { touched: false, moods: [], energy: 'steady', verse: null, pose: null, seenV: [], seenP: [], char: 'arun', charPref: 'alt' };
 var CHARS = {
   asha: { label: 'Asha', top: '#C8323C', legs: '#B22C37', skin: '#F1C7A2', hair: '#2C3C93', mat: '#2F3F8F', long: true, leaf: '#BCCBEA', leaf2: '#92A8D8' },
   arun: { label: 'Arun', top: '#7DA877', legs: '#2E6E78', skin: '#EFBD95', hair: '#7A4A2E', mat: '#3D6F7A', long: false, leaf: '#C3DBB8', leaf2: '#92BD8A' }
@@ -1074,7 +1074,8 @@ function refreshControls() {
   document.querySelectorAll('#seg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.e === state.energy ? 'true' : 'false'); });
   var s = $('#summary'); if (s) s.innerHTML = summaryHTML();
   var h = state.moods.concat([state.energy]).join('-');
-  if (location.hash.slice(1) !== h) { try { location.hash = h; } catch (e) {} }
+  /* the address only records a mood once the visitor has chosen one, so a fresh visit keeps a clean URL */
+  if (state.touched && location.hash.slice(1) !== h) { try { history.replaceState(null, '', '#' + h); } catch (e) {} }
 }
 
 function applySelection(moods, energy, scroll) {
@@ -1106,6 +1107,7 @@ $('#ask').addEventListener('submit', function (e) {
   if (!text) { $('#hint').textContent = 'Write a few words, or pick a mood below.'; return; }
   var r = parseText(text);
   if (!r.moods.length && !r.energy) { $('#hint').textContent = 'I could not pick out a mood from that. Choose the ones closest to how you feel.'; return; }
+  state.touched = true;
   var moods = r.moods.length ? r.moods : state.moods, energy = r.energy || state.energy;
   var msg = 'This sounds like: ' + (r.moods.length ? r.moods.map(moodLabel).join(' + ').toLowerCase() : 'no specific mood') + ', with ' + ENERGY_LABEL[energy] + '. Not quite right? Adjust below.';
   $('#hint').textContent = msg;
@@ -1119,14 +1121,14 @@ function buildControls() {
   }).join('');
   $('#chips').addEventListener('click', function (e) {
     var b = e.target.closest('.chip'); if (!b) return;
-    $('#hint').textContent = '';
+    $('#hint').textContent = ''; state.touched = true;
     var id = b.dataset.id, moods = state.moods.slice(), i = moods.indexOf(id);
     if (i !== -1) moods.splice(i, 1); else { moods.push(id); if (moods.length > 2) moods.shift(); }
     applySelection(moods, state.energy, true);
   });
   $('#seg').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    state.energy = b.dataset.e; choosePose(); renderPose(); refreshControls();
+    state.touched = true; state.energy = b.dataset.e; choosePose(); renderPose(); refreshControls();
   });
   $('#results').addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
@@ -1153,7 +1155,12 @@ window.addEventListener('hashchange', function () {
 
 buildControls();
 $('#count').textContent = 'Verses and postures chosen to match you, never the same twice in a row.';
-var start = readHash() || { moods: ['tired', 'excited'], energy: 'low' };
+function randomStart() {
+  var ids = MOODS.map(function (m) { return m.id; }), a = ids[rnd(ids.length)], moods = [a];
+  if (Math.random() < 0.7) { var b = ids[rnd(ids.length)]; if (b !== a) moods.push(b); }
+  return { moods: moods, energy: ['low', 'steady', 'high'][rnd(3)] };
+}
+var start = readHash() || randomStart();
 applySelection(start.moods, start.energy, false);
 
 
