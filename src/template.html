@@ -329,10 +329,422 @@ function fk(p, sc) {
 }
 
 /* ---------- Postures. Angles: 0 = right, 90 = up, 180 = left, -90 = down. e = body energy it suits, m = moods it helps. ---------- */
-/*POSES*/
+var FRONT = F({ sw: 14, hw: 7, a1u: -80, a1f: -80, a2u: 260, a2f: 260, l1t: -88, l1s: -88, l1f: 0, l2t: 268, l2s: 268, l2f: 180 });
+function FR(o) { return Object.assign({}, FRONT, o); }
+var LYING = { t1: 180, t2: 180, hd: 168, a1u: 0, a1f: 0, a2u: 0, a2f: 0, l1t: 0, l1s: 0, l1f: 90, l2t: 0, l2s: 0, l2f: 90 };
+var PRONE = { t1: 0, t2: 0, hd: 12, a1u: 180, a1f: 180, a2u: 180, a2f: 180, l1t: 180, l1s: 180, l1f: 180, l2t: 180, l2s: 180, l2f: 180 };
+var KNEEL = { l1t: -90, l1s: 180, l1f: 180, l2t: -90, l2s: 180, l2f: 180 };
+var TABLE = Object.assign({ t1: 12, t2: 12, hd: -5 }, KNEEL);
+var SEATED = { t1: 90, t2: 90, hd: 90, a1u: -95, a1f: -95, a2u: -95, a2f: -95, l1t: 0, l1s: 0, l1f: 90, l2t: 0, l2s: 0, l2f: 90 };
+var SIT = { l1t: -5, l1s: 183, l1f: 180, l2t: 185, l2s: -3, l2f: 0 };
+
+var POSES = {
+  balasana: {
+    name: 'Bālāsana', en: "Child's Pose", anchor: 'k1', sc: 1.4, e: ['low', 'mid'],
+    m: ['anxious', 'overwhelmed', 'tired', 'sad', 'grieving', 'peaceful'],
+    frames: [
+      { p: F(KNEEL), cap: 'Kneel with your knees hip-width apart.' },
+      { p: F({ t1: -10, t2: 0, hd: -10, a1u: -15, a1f: -15, a2u: -18, a2f: -18, l1t: -25, l1s: 180, l1f: 180, l2t: -27, l2s: 180, l2f: 180 }), cap: 'Sit back and fold forward. Rest your forehead on the mat.' }
+    ],
+    steps: ['Kneel on the mat, knees hip-width apart, and sit back toward your heels.', 'Fold forward and rest your forehead on the mat, arms long ahead of you.', 'Breathe into the back of your ribs. Stay for 1 to 3 minutes.'],
+    note: 'Place a folded blanket between hips and heels if sitting back is uncomfortable. Go gently with knee pain.'
+  },
+  uttanasana: {
+    name: 'Uttānāsana', en: 'Standing Forward Fold', sc: 1.05, e: ['low', 'mid'],
+    m: ['angry', 'anxious', 'frustrated', 'overwhelmed', 'restless'],
+    frames: [
+      { p: F({}), cap: 'Stand tall, feet hip-width apart.' },
+      { p: F({ t1: -100, t2: -90, hd: -92, a1u: -92, a1f: 0, a2u: -90, a2f: -8, l1t: -60, l1s: -76, l2t: -63, l2s: -80 }), cap: 'Exhale and fold forward. Let the head and arms hang heavy.' }
+    ],
+    steps: ['Stand with feet hip-width apart and soften your knees.', 'Hinge from the hips and fold forward. Hold opposite elbows and let the head hang.', 'Sway gently and breathe out slowly for 5 to 10 breaths. Roll up slowly.'],
+    note: 'Keep the knees bent if your hamstrings or lower back feel strained.'
+  },
+  setu: {
+    name: 'Setu Bandhāsana', en: 'Bridge Pose', anchor: 'an1', sc: 1.3, e: ['mid', 'high'],
+    m: ['sad', 'doubting', 'unmotivated', 'anxious', 'grieving'],
+    frames: [
+      { p: F({ t1: 180, t2: 180, hd: 168, a1u: 0, a1f: 0, a2u: 0, a2f: 0, l1t: 62, l1s: -67, l1f: 0, l2t: 58, l2s: -62, l2f: 0 }), cap: 'Lie on your back, knees bent, feet flat on the mat.' },
+      { p: F({ t1: 225, t2: 215, hd: 168, a1u: 0, a1f: 0, a2u: 0, a2f: 0, l1t: 8, l1s: -64, l1f: 0, l2t: 12, l2s: -76, l2f: 0 }), cap: 'Press into your feet and lift your hips. Open the chest.' }
+    ],
+    steps: ['Lie on your back, knees bent, feet flat and hip-width apart.', 'Press into your feet and lift your hips. Keep your neck relaxed.', 'Breathe for 5 to 8 breaths, then lower down one vertebra at a time.'],
+    note: 'Keep your head still while the hips are lifted.'
+  },
+  catcow: {
+    name: 'Mārjāryāsana · Bitilāsana', en: 'Cat–Cow', seq: [0, 1, 2], sc: 1.25, e: ['mid'],
+    m: ['restless', 'scattered', 'anxious', 'frustrated', 'unmotivated', 'peaceful'],
+    frames: [
+      { p: F(Object.assign({ t1: 12, t2: 12, hd: -5, a1u: -90, a1f: -90, a2u: -90, a2f: -90 }, KNEEL)), cap: 'Hands under shoulders, knees under hips.' },
+      { p: F(Object.assign({ t1: -12, t2: 35, hd: 55, a1u: -90, a1f: -90, a2u: -90, a2f: -90 }, KNEEL)), cap: 'Inhale: drop the belly, lift the chest and tailbone.' },
+      { p: F(Object.assign({ t1: 28, t2: -6, hd: -60, a1u: -90, a1f: -90, a2u: -90, a2f: -90 }, KNEEL)), cap: 'Exhale: round the spine and let the head drop.' }
+    ],
+    steps: ['Come to hands and knees, wrists under shoulders, knees under hips.', 'Inhale: drop the belly, lift the chest and tailbone.', 'Exhale: round the spine and tuck the chin. Repeat 8 to 10 rounds, one breath per movement.'],
+    note: 'Pad the knees with a folded blanket if they feel tender.'
+  },
+  viparita: {
+    name: 'Viparīta Karaṇī', en: 'Legs Up the Wall', prop: 'wall', sc: 1.1, e: ['low'],
+    m: ['tired', 'anxious', 'overwhelmed', 'restless', 'grieving'],
+    frames: [
+      { p: F(LYING), cap: 'Lie on your back beside a wall.' },
+      { p: F(Object.assign({}, LYING, { l1t: 88, l1s: 92, l1f: 182, l2t: 86, l2s: 90, l2f: 180 })), cap: 'Swing your legs up the wall. Let them be heavy.' }
+    ],
+    steps: ['Sit sideways beside a wall, then swing your legs up as you lie back.', 'Rest your arms by your sides, palms up. Let the legs be heavy.', 'Stay for 5 to 10 minutes, breathing slowly. Bend the knees and roll to one side to come out.'],
+    note: 'A folded blanket under the hips is optional. Skip this one if you have been advised to avoid inversions.'
+  },
+  savasana: {
+    name: 'Śavāsana', en: 'Corpse Pose', seq: [0, 1], sc: 1.35, e: ['low'],
+    m: ['overwhelmed', 'tired', 'anxious', 'grieving', 'peaceful', 'restless'],
+    frames: [
+      { p: F({ t1: 180, t2: 180, hd: 168, a1u: 0, a1f: 0, a2u: -4, a2f: -4, l1t: 0, l1s: 0, l1f: 70, l2t: 0, l2s: 0, l2f: 76 }), cap: 'Exhale: the belly softens and sinks.' },
+      { p: F({ t1: 166, t2: 194, hd: 168, a1u: 0, a1f: 0, a2u: -4, a2f: -4, l1t: 0, l1s: 0, l1f: 70, l2t: 0, l2s: 0, l2f: 76 }), cap: 'Inhale: let the breath lift the belly on its own.' }
+    ],
+    steps: ['Lie on your back, legs relaxed, arms a little away from the body, palms up.', 'Close your eyes and let the whole body become heavy.', 'Breathe naturally and stay for 5 to 10 minutes.'],
+    note: 'Cover yourself with a blanket to stay warm.'
+  },
+  bhujanga: {
+    name: 'Bhujaṅgāsana', en: 'Cobra Pose', sc: 1.35, e: ['mid', 'high'],
+    m: ['sad', 'lonely', 'doubting', 'unmotivated', 'tired'],
+    frames: [
+      { p: F({ t1: 0, t2: 0, hd: 12, a1u: 150, a1f: -32, a2u: 154, a2f: -34, l1t: 180, l1s: 180, l1f: 180, l2t: 180, l2s: 180, l2f: 180 }), cap: 'Lie on your belly, hands beneath your shoulders.' },
+      { p: F({ t1: 35, t2: 60, hd: 65, a1u: 245, a1f: -25, a2u: 248, a2f: -27, l1t: 180, l1s: 180, l1f: 180, l2t: 180, l2s: 180, l2f: 180 }), cap: 'Press into your hands and lift the chest. Hips stay down.' }
+    ],
+    steps: ['Lie on your belly, hands under the shoulders, elbows tucked in.', 'Press into the hands and lift the chest, keeping the hips on the mat.', 'Keep the shoulders soft and the neck long. Hold 3 to 5 breaths, then lower slowly.'],
+    note: 'Lift only as far as feels easy on your lower back.'
+  },
+  urdhva: {
+    name: 'Ūrdhva Hastāsana', en: 'Upward Salute', front: true, e: ['mid', 'high'],
+    m: ['joyful', 'excited', 'grateful', 'unmotivated', 'doubting'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall. Feet together, shoulders soft.' },
+      { p: FR({ a1u: 104, a1f: 104, a2u: 76, a2f: 76 }), cap: 'Inhale and sweep the arms overhead, palms together.' }
+    ],
+    steps: ['Stand with feet together, weight even, shoulders relaxed.', 'Inhale and sweep the arms up and overhead, palms together.', 'Look up gently and feel the whole body lengthen. Hold for 5 breaths.'],
+    note: 'If your shoulders feel tight, keep the arms shoulder-width apart.'
+  },
+  virabhadra: {
+    name: 'Vīrabhadrāsana II', en: 'Warrior II', front: true, e: ['high', 'mid'],
+    m: ['doubting', 'angry', 'frustrated', 'excited', 'unmotivated', 'lonely'],
+    frames: [
+      { p: FR({}), cap: 'Begin standing tall.' },
+      { p: FR({ a1u: 0, a1f: 0, a2u: 180, a2f: 180, l1t: -15, l1s: -90, l2t: 218, l2s: 218 }), cap: 'Step wide, bend the front knee, arms long at shoulder height.' }
+    ],
+    steps: ['Step your feet wide apart. Turn the right foot out and bend the right knee over the ankle.', 'Extend the arms to the sides at shoulder height and gaze over the front hand.', 'Ground through both feet. Hold 5 breaths, then switch sides.'],
+    note: 'Shorten the stance if the front knee drifts past the ankle.'
+  },
+  vriksha: {
+    name: 'Vṛkṣāsana', en: 'Tree Pose', front: true, e: ['mid'],
+    m: ['scattered', 'restless', 'anxious', 'doubting', 'peaceful'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall and shift your weight onto the left foot.' },
+      { p: FR({ a1u: -60, a1f: 148, a2u: 240, a2f: 32, l1t: -35, l1s: -175, l1f: -100, l2t: 270, l2s: 270 }), cap: 'Place the foot on the inner thigh and bring the hands to the chest.' }
+    ],
+    steps: ['Stand tall and shift your weight onto your left foot.', 'Place the right foot on the inner calf or thigh, never on the knee.', 'Bring the hands to the chest and fix your gaze on one point. Hold 5 to 8 breaths, then switch.'],
+    note: 'Keep a hand near a wall until your balance feels steady.'
+  },
+  tadasana: {
+    name: 'Tāḍāsana · Añjali Mudrā', en: 'Mountain Pose, Prayer Hands', front: true, e: ['low', 'mid'],
+    m: ['grateful', 'peaceful', 'scattered', 'joyful', 'anxious'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall. Feet together, weight even.' },
+      { p: FR({ a1u: -60, a1f: 148, a2u: 240, a2f: 32 }), cap: 'Bring your palms together at the heart.' }
+    ],
+    steps: ['Stand with feet together, weight even and the crown of the head lifting.', 'Inhale to lengthen. Exhale and bring the palms together at your heart.', 'Close your eyes and breathe for 5 to 10 breaths.'],
+    note: 'Soften your knees if you feel locked or unsteady.'
+  },
+  utkatasana: {
+    name: 'Utkaṭāsana', en: 'Chair Pose', anchor: 'an1', e: ['high'],
+    m: ['unmotivated', 'frustrated', 'angry', 'excited', 'doubting'],
+    frames: [
+      { p: F({}), cap: 'Stand with feet together.' },
+      { p: F({ t1: 65, t2: 70, hd: 72, a1u: 70, a1f: 70, a2u: 72, a2f: 72, l1t: -30, l1s: -100, l2t: -32, l2s: -98 }), cap: 'Sit back as if into a chair, arms reaching up.' }
+    ],
+    steps: ['Stand with feet together or hip-width apart.', 'Bend the knees and sit the hips back as if lowering into a chair.', 'Reach the arms up beside the ears and breathe for 5 breaths.'],
+    note: 'Keep the knees over the ankles. Come up if your thighs or knees complain.'
+  },
+  downdog: {
+    name: 'Adho Mukha Śvānāsana', en: 'Downward-Facing Dog', anchor: 'h1', e: ['mid', 'high'],
+    m: ['unmotivated', 'frustrated', 'restless', 'angry', 'sad', 'tired'],
+    frames: [
+      { p: F(TABLE), cap: 'Begin on hands and knees.' },
+      { p: F({ t1: -52, t2: -52, hd: -62, a1u: -52, a1f: -52, a2u: -52, a2f: -52, l1t: -110, l1s: 250, l1f: 360, l2t: -110, l2s: 250, l2f: 360 }), cap: 'Lift the hips up and back. Press the floor away.' }
+    ],
+    steps: ['Start on hands and knees, hands slightly ahead of the shoulders.', 'Tuck the toes and lift the hips up and back, forming an upside-down V.', 'Keep the knees soft, press the hands down and breathe for 5 breaths.'],
+    note: 'Bend the knees as much as you like. Rest in child\'s pose whenever you need.'
+  },
+  plank: {
+    name: 'Phalakāsana', en: 'Plank Pose', anchor: 'h1', e: ['high'],
+    m: ['doubting', 'unmotivated', 'angry', 'excited', 'frustrated'],
+    frames: [
+      { p: F(TABLE), cap: 'Begin on hands and knees.' },
+      { p: F({ t1: 20, t2: 20, hd: 5, a1u: -90, a1f: -90, a2u: -90, a2f: -90, l1t: -160, l1s: 200, l1f: 325, l2t: -160, l2s: 200, l2f: 325 }), cap: 'Step the feet back. One long line from head to heels.' }
+    ],
+    steps: ['Start on hands and knees, hands under the shoulders.', 'Step the feet back and straighten the legs into one long line.', 'Draw the belly in, press the floor away and breathe for 5 breaths.'],
+    note: 'Drop the knees to the mat any time to make it easier.'
+  },
+  vira1: {
+    name: 'Vīrabhadrāsana I', en: 'Warrior I', anchor: 'an1', e: ['high'],
+    m: ['doubting', 'excited', 'unmotivated', 'joyful', 'angry'],
+    frames: [
+      { p: F({}), cap: 'Stand tall.' },
+      { p: F({ a1u: 90, a1f: 90, a2u: 92, a2f: 92, hd: 100, l1t: -10, l1s: -90, l2t: -145, l2s: -145 }), cap: 'Step back, bend the front knee and reach the arms up.' }
+    ],
+    steps: ['Step one foot back about a leg-length apart, back foot angled out.', 'Bend the front knee over the ankle and lift the arms overhead.', 'Press through the back heel and hold for 5 breaths. Switch sides.'],
+    note: 'Shorten the stance if the front knee or lower back feels strained.'
+  },
+  anjaneyasana: {
+    name: 'Añjaneyāsana', en: 'Low Lunge', anchor: 'an1', e: ['mid', 'high'],
+    m: ['sad', 'unmotivated', 'tired', 'restless', 'frustrated'],
+    frames: [
+      { p: F({}), cap: 'Stand tall.' },
+      { p: F({ t1: 95, t2: 100, hd: 105, a1u: 100, a1f: 100, a2u: 98, a2f: 98, l1t: 0, l1s: -90, l2t: -107, l2s: -180, l2f: -180 }), cap: 'Step back, lower the back knee and lift the arms.' }
+    ],
+    steps: ['From hands and knees, step one foot forward between the hands.', 'Lower the back knee, lift the torso and reach the arms up.', 'Sink the hips forward gently and breathe for 5 breaths. Switch sides.'],
+    note: 'Pad the back knee with a folded blanket.'
+  },
+  trikonasana: {
+    name: 'Trikoṇāsana', en: 'Triangle Pose', front: true, e: ['mid', 'high'],
+    m: ['frustrated', 'doubting', 'scattered', 'restless', 'excited'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall.' },
+      { p: FR({ t1: 30, t2: 30, hd: 42, a1u: -90, a1f: -90, a2u: 90, a2f: 90, l1t: -58, l1s: -58, l2t: 238, l2s: 238 }), cap: 'Step wide, reach to the side and open one arm to the sky.' }
+    ],
+    steps: ['Step your feet wide, turn the right foot out and extend the arms to the sides.', 'Reach over the right leg, then lower the right hand to the shin and lift the left arm.', 'Open the chest, breathe for 5 breaths and switch sides.'],
+    note: 'Rest the lower hand on a block or the shin, not the knee.'
+  },
+  paschimottanasana: {
+    name: 'Paścimottānāsana', en: 'Seated Forward Fold', e: ['low'],
+    m: ['anxious', 'angry', 'overwhelmed', 'restless', 'scattered'],
+    frames: [
+      { p: F(SEATED), cap: 'Sit tall with your legs stretched forward.' },
+      { p: F(Object.assign({}, SEATED, { t1: 40, t2: 10, hd: -10, a1u: -13, a1f: -13, a2u: -15, a2f: -15 })), cap: 'Hinge forward from the hips and reach toward your feet.' }
+    ],
+    steps: ['Sit with the legs straight ahead and the spine tall.', 'Inhale to lengthen, then fold forward from the hips.', 'Rest the hands on the legs or feet. Breathe slowly for 5 to 10 breaths.'],
+    note: 'Sit on a folded blanket and bend the knees if your back rounds a lot.'
+  },
+  navasana: {
+    name: 'Nāvāsana', en: 'Boat Pose', e: ['high'],
+    m: ['doubting', 'unmotivated', 'excited', 'angry', 'frustrated'],
+    frames: [
+      { p: F(SEATED), cap: 'Sit tall with the legs stretched forward.' },
+      { p: F({ t1: 120, t2: 120, hd: 115, a1u: 0, a1f: 0, a2u: 3, a2f: 3, l1t: 45, l1s: 45, l1f: 45, l2t: 45, l2s: 45, l2f: 45 }), cap: 'Lean back and lift the legs. Arms parallel to the floor.' }
+    ],
+    steps: ['Sit with knees bent and feet on the floor.', 'Lean back slightly and lift the feet, then straighten the legs if you can.', 'Reach the arms forward, keep the chest lifted and hold for 3 to 5 breaths.'],
+    note: 'Keep the knees bent and the hands behind the thighs if your back rounds.'
+  },
+  sukhasana: {
+    name: 'Sukhāsana', en: 'Easy Seat', front: true, e: ['low', 'mid'],
+    m: ['peaceful', 'grateful', 'scattered', 'anxious', 'lonely'],
+    frames: [
+      { p: FR(Object.assign({ a1u: -60, a1f: -44, a2u: 240, a2f: 224 }, SIT)), cap: 'Sit cross-legged, spine tall, hands on the knees.' },
+      { p: FR(Object.assign({ a1u: -60, a1f: 148, a2u: 240, a2f: 32 }, SIT)), cap: 'Bring the palms together at your heart and breathe.' }
+    ],
+    steps: ['Sit cross-legged on a folded blanket so the hips sit above the knees.', 'Lengthen the spine and rest your hands on your knees.', 'Close your eyes and follow the breath for 2 to 5 minutes.'],
+    note: 'Sit higher on cushions if your knees rise above your hips.'
+  },
+  vajrasana: {
+    name: 'Vajrāsana', en: 'Thunderbolt Pose', anchor: 'k1', sc: 1.2, e: ['low', 'mid'],
+    m: ['peaceful', 'grateful', 'scattered', 'anxious', 'sad'],
+    frames: [
+      { p: F(KNEEL), cap: 'Kneel on the mat.' },
+      { p: F({ t1: 90, t2: 90, hd: 90, a1u: -78, a1f: -78, a2u: -80, a2f: -80, l1t: -25, l1s: 180, l1f: 180, l2t: -27, l2s: 180, l2f: 180 }), cap: 'Sit back on your heels with the spine tall.' }
+    ],
+    steps: ['Kneel with the knees together and the tops of the feet on the mat.', 'Sit back on the heels and rest the hands on the thighs.', 'Lengthen the spine and breathe slowly for 2 to 5 minutes.'],
+    note: 'Place a cushion between hips and heels if the knees or ankles feel tight.'
+  },
+  ustrasana: {
+    name: 'Uṣṭrāsana', en: 'Camel Pose', anchor: 'k1', sc: 1.15, e: ['high'],
+    m: ['sad', 'lonely', 'doubting', 'unmotivated', 'joyful'],
+    frames: [
+      { p: F(KNEEL), cap: 'Kneel tall.' },
+      { p: F(Object.assign({ t1: 100, t2: 125, hd: 135, a1u: -120, a1f: -33, a2u: -122, a2f: -35 }, KNEEL)), cap: 'Hands to the lower back. Lift the chest and arch gently.' }
+    ],
+    steps: ['Kneel with the knees hip-width apart and the hands on the lower back.', 'Press the hips forward and lift the chest as you arch back.', 'Keep the neck long and breathe for 3 to 5 breaths. Come up slowly.'],
+    note: 'Keep the hands on the lower back. Go only as far as feels comfortable.'
+  },
+  salabhasana: {
+    name: 'Śalabhāsana', en: 'Locust Pose', sc: 1.35, e: ['mid', 'high'],
+    m: ['unmotivated', 'doubting', 'tired', 'sad', 'frustrated'],
+    frames: [
+      { p: F(PRONE), cap: 'Lie on your belly, arms along the body.' },
+      { p: F({ t1: 15, t2: 30, hd: 40, a1u: 170, a1f: 170, a2u: 172, a2f: 172, l1t: 162, l1s: 162, l1f: 162, l2t: 164, l2s: 164, l2f: 164 }), cap: 'Lift the chest, arms and legs off the mat.' }
+    ],
+    steps: ['Lie on your belly with the arms along the body, palms up.', 'Inhale and lift the head, chest, arms and legs together.', 'Hold for 3 to 5 breaths, then lower slowly and rest.'],
+    note: 'Lift only as high as feels comfortable on the lower back.'
+  },
+  apanasana: {
+    name: 'Apānāsana', en: 'Knees to Chest', sc: 1.3, e: ['low'],
+    m: ['anxious', 'tired', 'sad', 'overwhelmed', 'grieving', 'restless'],
+    frames: [
+      { p: F(LYING), cap: 'Lie on your back.' },
+      { p: F(Object.assign({}, LYING, { a1u: 27, a1f: 27, a2u: 30, a2f: 30, l1t: 110, l1s: -60, l1f: 30, l2t: 112, l2s: -62, l2f: 28 })), cap: 'Draw both knees toward the chest and hold them.' }
+    ],
+    steps: ['Lie on your back with the legs extended.', 'Draw both knees toward the chest and hold the shins.', 'Rock gently side to side and breathe slowly for 5 to 10 breaths.'],
+    note: 'Keep the head down and the neck relaxed.'
+  },
+  malasana: {
+    name: 'Mālāsana', en: 'Garland Pose', anchor: 'an1', e: ['mid'],
+    m: ['anxious', 'restless', 'grieving', 'grateful', 'unmotivated'],
+    frames: [
+      { p: F({}), cap: 'Stand with feet wider than the hips.' },
+      { p: F({ t1: 80, t2: 80, hd: 85, a1u: -60, a1f: 70, a2u: -62, a2f: 72, l1t: 35, l1s: -110, l1f: 0, l2t: 37, l2s: -112, l2f: 0 }), cap: 'Lower into a deep squat with the palms together.' }
+    ],
+    steps: ['Stand with the feet wider than the hips and the toes turned slightly out.', 'Lower into a squat and bring the palms together at the chest.', 'Press the elbows gently against the knees and breathe for 5 breaths.'],
+    note: 'Place a folded blanket under the heels or hips if they lift.'
+  },
+  sphinx: {
+    name: 'Salamba Bhujaṅgāsana', en: 'Sphinx Pose', sc: 1.35, e: ['low', 'mid'],
+    m: ['sad', 'lonely', 'grieving', 'tired', 'peaceful'],
+    frames: [
+      { p: F({ t1: 0, t2: 0, hd: 12, a1u: 180, a1f: 0, a2u: 182, a2f: 0, l1t: 180, l1s: 180, l1f: 180, l2t: 180, l2s: 180, l2f: 180 }), cap: 'Lie on your belly, forearms on the mat.' },
+      { p: F({ t1: 30, t2: 45, hd: 60, a1u: 270, a1f: 0, a2u: 268, a2f: 0, l1t: 180, l1s: 180, l1f: 180, l2t: 180, l2s: 180, l2f: 180 }), cap: 'Press the forearms down and lift the chest gently.' }
+    ],
+    steps: ['Lie on your belly with the elbows under the shoulders and forearms on the mat.', 'Press the forearms down and lift the chest, keeping the hips grounded.', 'Breathe into the heart for 5 to 10 breaths.'],
+    note: 'Keep the lift small if you feel any pinch in the lower back.'
+  },
+  ardhauttan: {
+    name: 'Ardha Uttānāsana', en: 'Half Forward Fold', sc: 1.05, e: ['mid'],
+    m: ['scattered', 'unmotivated', 'restless', 'frustrated'],
+    frames: [
+      { p: F({}), cap: 'Stand tall.' },
+      { p: F({ t1: 0, t2: 0, hd: 5, a1u: -90, a1f: -90, a2u: -92, a2f: -92 }), cap: 'Lengthen forward until the back is flat.' }
+    ],
+    steps: ['Stand with the feet hip-width apart.', 'Hinge forward from the hips and lengthen the spine until the back is flat.', 'Rest the fingertips on the shins or blocks. Breathe for 3 to 5 breaths.'],
+    note: 'Bend the knees as much as you need to keep the spine long.'
+  },
+  urdhvamukha: {
+    name: 'Ūrdhva Mukha Śvānāsana', en: 'Upward-Facing Dog', sc: 1.2, e: ['high'],
+    m: ['sad', 'lonely', 'doubting', 'unmotivated', 'excited', 'joyful'],
+    frames: [
+      { p: F({ t1: 0, t2: 0, hd: 12, a1u: 150, a1f: -32, a2u: 154, a2f: -34, l1t: 180, l1s: 180, l1f: 180, l2t: 180, l2s: 180, l2f: 180 }), cap: 'Lie on your belly, hands beside the chest.' },
+      { p: F({ t1: 50, t2: 70, hd: 80, a1u: 270, a1f: 270, a2u: 268, a2f: 268, l1t: 184, l1s: 184, l1f: 180, l2t: 184, l2s: 184, l2f: 180 }), cap: 'Straighten the arms and lift the chest and thighs.' }
+    ],
+    steps: ['Lie on your belly with the hands beside the lower ribs.', 'Press into the hands, straighten the arms and lift the chest and thighs off the mat.', 'Keep the shoulders soft and breathe for 3 to 5 breaths.'],
+    note: 'Try cobra or sphinx first if your lower back feels sensitive.'
+  },
+  sarvangasana: {
+    name: 'Sarvāṅgāsana', en: 'Supported Shoulder Stand', anchor: 'neck', sc: 1.1, e: ['mid'],
+    m: ['anxious', 'restless', 'tired', 'scattered', 'unmotivated'],
+    frames: [
+      { p: F(LYING), cap: 'Lie on your back.' },
+      { p: F({ t1: 255, t2: 255, hd: 165, a1u: 20, a1f: 120, a2u: 22, a2f: 122, l1t: 92, l1s: 92, l1f: 90, l2t: 90, l2s: 90, l2f: 90 }), cap: 'Lift the legs and hips, hands supporting the back.' }
+    ],
+    steps: ['Lie on your back, arms by your sides.', 'Lift the legs and hips, supporting the lower back with both hands.', 'Keep the neck still and breathe for 5 to 10 breaths. Lower slowly.'],
+    note: 'Skip this one if you have neck problems or have been advised to avoid inversions.'
+  },
+  halasana: {
+    name: 'Halāsana', en: 'Plow Pose', anchor: 'neck', sc: 1.05, e: ['low'],
+    m: ['overwhelmed', 'anxious', 'angry', 'restless', 'frustrated'],
+    frames: [
+      { p: F({ t1: 255, t2: 255, hd: 165, a1u: 20, a1f: 120, a2u: 22, a2f: 122, l1t: 92, l1s: 92, l1f: 90, l2t: 90, l2s: 90, l2f: 90 }), cap: 'Begin in a supported shoulder stand.' },
+      { p: F({ t1: 255, t2: 255, hd: 165, a1u: 0, a1f: 0, a2u: 0, a2f: 0, l1t: 208, l1s: 208, l1f: 215, l2t: 210, l2s: 210, l2f: 217 }), cap: 'Lower the legs overhead toward the floor behind you.' }
+    ],
+    steps: ['From a supported shoulder stand, lower the toes overhead to the floor.', 'Release the arms along the floor or clasp the hands behind the back.', 'Breathe for 5 to 10 breaths. Roll down slowly.'],
+    note: 'Skip this one if you have neck problems. Rest the feet on a chair if they do not reach the floor.'
+  },
+  matsyasana: {
+    name: 'Matsyāsana', en: 'Fish Pose', sc: 1.35, e: ['low', 'mid'],
+    m: ['sad', 'lonely', 'grieving', 'tired', 'doubting'],
+    frames: [
+      { p: F(LYING), cap: 'Lie on your back, legs together.' },
+      { p: F(Object.assign({}, LYING, { t1: 145, t2: 220, hd: 160 })), cap: 'Lift the chest and let the head rest back gently.' }
+    ],
+    steps: ['Lie on your back with the hands under the hips, palms down.', 'Press into the forearms and lift the chest, letting the head rest back.', 'Breathe for 5 to 8 breaths. Lift the head and lower slowly.'],
+    note: 'Keep very little weight on the head. Support the chest with a rolled blanket if you wish.'
+  },
+  parsvakonasana: {
+    name: 'Utthita Pārśvakoṇāsana', en: 'Extended Side Angle', front: true, e: ['high'],
+    m: ['angry', 'frustrated', 'doubting', 'excited', 'lonely'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall.' },
+      { p: FR({ t1: 40, t2: 40, hd: 52, a1u: -90, a1f: -90, a2u: 40, a2f: 40, l1t: -15, l1s: -90, l2t: 218, l2s: 218 }), cap: 'Step wide, bend the front knee and reach one arm overhead.' }
+    ],
+    steps: ['Step the feet wide and bend the right knee over the ankle.', 'Lower the right hand toward the shin and reach the left arm over the ear.', 'Open the chest toward the sky. Hold 5 breaths and switch sides.'],
+    note: 'Rest the lower forearm on the thigh if reaching the floor strains you.'
+  },
+  ardhachandra: {
+    name: 'Ardha Candrāsana', en: 'Half Moon Pose', front: true, e: ['high', 'mid'],
+    m: ['scattered', 'restless', 'doubting', 'excited', 'joyful'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall and find a point to focus on.' },
+      { p: FR({ t1: -10, t2: -10, hd: 20, a1u: -90, a1f: -90, a2u: 90, a2f: 90, l1t: -90, l1s: -90, l2t: 180, l2s: 180, l2f: 90 }), cap: 'Tilt sideways, lift one leg and open the top arm.' }
+    ],
+    steps: ['Stand with the feet apart and bend forward onto the right hand, resting it on a block.', 'Lift the left leg level with the hip and open the left arm up.', 'Gaze softly and breathe for 3 to 5 breaths. Lower slowly and switch.'],
+    note: 'Practise beside a wall if your balance feels unsteady.'
+  },
+  goddess: {
+    name: 'Utkaṭa Koṇāsana', en: 'Goddess Pose', front: true, e: ['high'],
+    m: ['doubting', 'angry', 'frustrated', 'excited', 'unmotivated'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall.' },
+      { p: FR({ a1u: 0, a1f: 90, a2u: 180, a2f: 90, l1t: -25, l1s: -90, l2t: 205, l2s: 270 }), cap: 'Step wide, sink into the legs and bend the elbows up.' }
+    ],
+    steps: ['Step the feet wide and turn the toes out.', 'Bend the knees over the ankles and raise the arms like a cactus.', 'Hold for 5 breaths, feeling strong and rooted.'],
+    note: 'Narrow the stance if the knees feel stressed.'
+  },
+  star: {
+    name: 'Utthita Tāḍāsana', en: 'Star Pose', front: true, e: ['high'],
+    m: ['joyful', 'excited', 'grateful', 'lonely', 'doubting'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall.' },
+      { p: FR({ a1u: 50, a1f: 50, a2u: 130, a2f: 130, l1t: -65, l1s: -65, l2t: 245, l2s: 245 }), cap: 'Step the feet wide and open the arms into a star.' }
+    ],
+    steps: ['Stand tall and step the feet wide.', 'Raise the arms into a wide V and open the chest.', 'Smile, breathe in and enjoy taking up space. Hold for 5 breaths.'],
+    note: 'Bend the knees slightly if the stance feels too wide.'
+  },
+  sidebend: {
+    name: 'Standing Side Bend', en: 'Ardha Cakrāsana', front: true, e: ['mid'],
+    m: ['restless', 'frustrated', 'scattered', 'tired', 'joyful'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall.' },
+      { p: FR({ t1: 80, t2: 55, hd: 50, a1u: 80, a1f: 80, a2u: 60, a2f: 60 }), cap: 'Reach up and arc gently to one side.' }
+    ],
+    steps: ['Stand with the feet together and the arms overhead, palms joined.', 'Exhale and bend slowly to the right, keeping both hips level.', 'Breathe into the left side of the ribs, then switch sides.'],
+    note: 'Keep the movement small if you feel any strain in the lower back.'
+  },
+  backbend: {
+    name: 'Standing Backbend', en: 'Anuvittāsana', anchor: 'an1', e: ['mid', 'high'],
+    m: ['sad', 'unmotivated', 'joyful', 'doubting', 'excited'],
+    frames: [
+      { p: F({}), cap: 'Stand tall.' },
+      { p: F({ t1: 100, t2: 130, hd: 150, a1u: 145, a1f: 145, a2u: 147, a2f: 147, l1t: -100, l1s: -100, l2t: -100, l2s: -100 }), cap: 'Reach the arms up and back, press the hips forward and arch.' }
+    ],
+    steps: ['Stand with the feet hip-width apart and reach the arms overhead.', 'Press the hips forward and lift the chest as you arch back gently.', 'Breathe for 3 breaths, then rise slowly. Keep the hands on the lower back if that feels safer.'],
+    note: 'Keep the neck long and the arch small if you feel dizzy.'
+  },
+  dandasana: {
+    name: 'Daṇḍāsana', en: 'Staff Pose', e: ['low', 'mid'],
+    m: ['scattered', 'peaceful', 'restless', 'anxious'],
+    frames: [
+      { p: F(Object.assign({}, SEATED, { t1: 75, t2: 80, hd: 80 })), cap: 'Sit with the legs forward, shoulders slumped.' },
+      { p: F(SEATED), cap: 'Lengthen the spine, press the palms down and lift the chest.' }
+    ],
+    steps: ['Sit with the legs straight, feet flexed and the hands beside the hips.', 'Press the palms down and lengthen the spine upward.', 'Breathe evenly and hold for 5 to 10 breaths.'],
+    note: 'Sit on a folded blanket and bend the knees if the back rounds.'
+  },
+  vira3: {
+    name: 'Vīrabhadrāsana III', en: 'Warrior III', anchor: 'an1', e: ['high'],
+    m: ['scattered', 'doubting', 'excited', 'restless', 'unmotivated'],
+    frames: [
+      { p: F({}), cap: 'Stand tall and fix your gaze on one spot.' },
+      { p: F({ t1: 0, t2: 0, hd: 5, a1u: 0, a1f: 0, a2u: 2, a2f: 2, l1t: -90, l1s: -90, l2t: -180, l2s: -180, l2f: 90 }), cap: 'Hinge forward and lift the back leg into one long line.' }
+    ],
+    steps: ['Stand on the left foot with the arms forward.', 'Hinge forward and lift the right leg until the body is one line.', 'Keep the hips level and hold for 3 to 5 breaths. Switch sides.'],
+    note: 'Rest the hands on a wall or chair if balance feels shaky.'
+  },
+  baddha: {
+    name: 'Baddha Koṇāsana', en: 'Bound Angle Pose', front: true, e: ['low'],
+    m: ['anxious', 'sad', 'lonely', 'grieving', 'peaceful', 'tired'],
+    frames: [
+      { p: FR({ l1t: -15, l1s: 177, l1f: 270, l2t: 195, l2s: 3, l2f: 270, a1u: -60, a1f: -44, a2u: 240, a2f: 224 }), cap: 'Sit tall with the soles of the feet together.' },
+      { p: FR({ l1t: -15, l1s: 177, l1f: 270, l2t: 195, l2s: 3, l2f: 270, a1u: -96, a1f: -92, a2u: 276, a2f: 272 }), cap: 'Hold the feet and let the knees drop open.' }
+    ],
+    steps: ['Sit with the soles of the feet together and the knees falling open.', 'Hold the feet or ankles and lengthen the spine.', 'Breathe slowly for 1 to 3 minutes.'],
+    note: 'Sit on a folded blanket and support the knees with cushions if they float high.'
+  }
+};
+
 
 /* ---------- Verses (Sanskrit from public-domain texts; English is paraphrase) ---------- */
-var VERSES = /*VERSES*/;
+var VERSES = [{"src":"Bhagavad Gītā 2.3","sys":"BG","dev":"क्लैब्यं मा स्म गमः पार्थ नैतत्त्वय्युपपद्यते ।\nक्षुद्रं हृदयदौर्बल्यं त्यक्त्वोत्तिष्ठ परन्तप ॥","iast":"klaibyaṃ mā sma gamaḥ pārtha naitattvayyupapadyate |\nkṣudraṃ hṛdayadaurbalyaṃ tyaktvottiṣṭha parantapa","en":"Do not give in to weakness. It does not suit you. Shake off this small faintness of heart and stand up.","why":"You are stronger than this moment suggests. Stand up, one step at a time.","moods":["doubting","unmotivated"]},{"src":"Bhagavad Gītā 2.13","sys":"BG","dev":"देहिनोऽस्मिन्यथा देहे कौमारं यौवनं जरा ।\nतथा देहान्तरप्राप्तिर्धीरस्तत्र न मुह्यति ॥","iast":"dehino'sminyathā dehe kaumāraṃ yauvanaṃ jarā |\ntathā dehāntaraprāptirdhīrastatra na muhyati","en":"As the embodied one passes through childhood, youth and old age, so it passes to another body. The steady person is not troubled by this.","why":"Everything in life keeps changing. Let yourself feel it, and trust that you can bear it.","moods":["grieving","sad"]},{"src":"Bhagavad Gītā 2.14","sys":"BG","dev":"मात्रास्पर्शास्तु कौन्तेय शीतोष्णसुखदुःखदाः ।\nआगमापायिनोऽनित्यास्तांस्तितिक्षस्व भारत ॥","iast":"mātrāsparśāstu kaunteya śītoṣṇasukhaduḥkhadāḥ |\nāgamāpāyino'nityāstāṃstitikṣasva bhārata","en":"Heat and cold, pleasure and pain arrive and leave. None of them lasts. Bear them with patience.","why":"This feeling is weather. It will move on.","moods":["sad","frustrated","grieving"]},{"src":"Bhagavad Gītā 2.16","sys":"BG","dev":"नासतो विद्यते भावो नाभावो विद्यते सतः ।\nउभयोरपि दृष्टोऽन्तस्त्वनयोस्तत्त्वदर्शिभिः ॥","iast":"nāsato vidyate bhāvo nābhāvo vidyate sataḥ |\nubhayorapi dṛṣṭo'ntastvanayostattvadarśibhiḥ","en":"What is unreal has no lasting being, and what is real never ceases to be.","why":"Beneath the changing feelings there is something steady that stays with you.","moods":["grieving","anxious"]},{"src":"Bhagavad Gītā 2.20","sys":"BG","dev":"न जायते म्रियते वा कदाचिन्\nनायं भूत्वा भविता वा न भूयः ।\nअजो नित्यः शाश्वतोऽयं पुराणो\nन हन्यते हन्यमाने शरीरे ॥","iast":"na jāyate mriyate vā kadācin\nnāyaṃ bhūtvā bhavitā vā na bhūyaḥ |\najo nityaḥ śāśvato'yaṃ purāṇo\nna hanyate hanyamāne śarīre","en":"It is never born and never dies. Ancient and constant, it is not destroyed when the body is destroyed.","why":"Grief is love with nowhere to go. Let it move through you slowly.","moods":["grieving"]},{"src":"Bhagavad Gītā 2.22","sys":"BG","dev":"वासांसि जीर्णानि यथा विहाय\nनवानि गृह्णाति नरोऽपराणि ।\nतथा शरीराणि विहाय जीर्णा-\nन्यन्यानि संयाति नवानि देही ॥","iast":"vāsāṃsi jīrṇāni yathā vihāya\nnavāni gṛhṇāti naro'parāṇi |\ntathā śarīrāṇi vihāya jīrṇā-\nnyanyāni saṃyāti navāni dehī","en":"As a person puts on new clothes and discards the worn-out ones, so the embodied self takes new bodies and leaves the old.","why":"Endings are part of a longer turning. Rest with what has ended.","moods":["grieving"]},{"src":"Bhagavad Gītā 2.23","sys":"BG","dev":"नैनं छिन्दन्ति शस्त्राणि नैनं दहति पावकः ।\nन चैनं क्लेदयन्त्यापो न शोषयति मारुतः ॥","iast":"nainaṃ chindanti śastrāṇi nainaṃ dahati pāvakaḥ |\nna cainaṃ kledayantyāpo na śoṣayati mārutaḥ","en":"Weapons do not cut it, fire does not burn it, water does not wet it and wind does not dry it.","why":"There is a core in you that worry cannot touch.","moods":["anxious","grieving"]},{"src":"Bhagavad Gītā 2.27","sys":"BG","dev":"जातस्य हि ध्रुवो मृत्युर्ध्रुवं जन्म मृतस्य च ।\nतस्मादपरिहार्येऽर्थे न त्वं शोचितुमर्हसि ॥","iast":"jātasya hi dhruvo mṛtyurdhruvaṃ janma mṛtasya ca |\ntasmādaparihārye'rthe na tvaṃ śocitumarhasi","en":"For one who is born, death is certain, and for one who dies, birth is certain. So do not grieve over what cannot be avoided.","why":"Some things cannot be changed. You can still choose how gently to hold them.","moods":["grieving"]},{"src":"Bhagavad Gītā 2.38","sys":"BG","dev":"सुखदुःखे समे कृत्वा लाभालाभौ जयाजयौ ।\nततो युद्धाय युज्यस्व नैवं पापमवाप्स्यसि ॥","iast":"sukhaduḥkhe same kṛtvā lābhālābhau jayājayau |\ntato yuddhāya yujyasva naivaṃ pāpamavāpsyasi","en":"Treat pleasure and pain, gain and loss, victory and defeat alike, then engage in your work.","why":"Meet the day with an even mind, whatever it brings.","moods":["frustrated","anxious","excited"]},{"src":"Bhagavad Gītā 2.40","sys":"BG","dev":"नेहाभिक्रमनाशोऽस्ति प्रत्यवायो न विद्यते ।\nस्वल्पमप्यस्य धर्मस्य त्रायते महतो भयात् ॥","iast":"nehābhikramanāśo'sti pratyavāyo na vidyate |\nsvalpamapyasya dharmasya trāyate mahato bhayāt","en":"On this path no effort is wasted and nothing is lost. Even a little of this practice protects you from great fear.","why":"A few quiet minutes are enough. You do not have to fix everything today.","moods":["anxious"]},{"src":"Bhagavad Gītā 2.47","sys":"BG","dev":"कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥","iast":"karmaṇyevādhikāraste mā phaleṣu kadācana |\nmā karmaphalaheturbhūrmā te saṅgo'stvakarmaṇi","en":"You have a right to your actions, never to their fruits. Do not be driven by results, and do not cling to inaction.","why":"Do the next small thing well. Leave the rest for later.","moods":["overwhelmed","anxious","unmotivated"]},{"src":"Bhagavad Gītā 2.48","sys":"BG","dev":"योगस्थः कुरु कर्माणि सङ्गं त्यक्त्वा धनञ्जय ।\nसिद्ध्यसिद्ध्योः समो भूत्वा समत्वं योग उच्यते ॥","iast":"yogasthaḥ kuru karmāṇi saṅgaṃ tyaktvā dhanañjaya |\nsiddhyasiddhyoḥ samo bhūtvā samatvaṃ yoga ucyate","en":"Established in yoga, do your work without clinging, even-minded in success and failure. This evenness is called yoga.","why":"Give the task even attention, whatever comes of it.","moods":["scattered","excited"]},{"src":"Bhagavad Gītā 2.50","sys":"BG","dev":"बुद्धियुक्तो जहातीह उभे सुकृतदुष्कृते ।\nतस्माद्योगाय युज्यस्व योगः कर्मसु कौशलम् ॥","iast":"buddhiyukto jahātīha ubhe sukṛtaduṣkṛte |\ntasmādyogāya yujyasva yogaḥ karmasu kauśalam","en":"A steady mind leaves behind both good and bad results. So devote yourself to yoga. Yoga is skill in action.","why":"Skill grows through steady doing, not through perfect feeling.","moods":["unmotivated","doubting"]},{"src":"Bhagavad Gītā 2.55","sys":"BG","dev":"प्रजहाति यदा कामान्सर्वान्पार्थ मनोगतान् ।\nआत्मन्येवात्मना तुष्टः स्थितप्रज्ञस्तदोच्यते ॥","iast":"prajahāti yadā kāmānsarvānpārtha manogatān |\nātmanyevātmanā tuṣṭaḥ sthitaprajñastadocyate","en":"When a person lets go of all the desires of the mind and is content in the Self alone, they are called steady in wisdom.","why":"Notice how much of the wanting can simply be set down for now.","moods":["peaceful"]},{"src":"Bhagavad Gītā 2.56","sys":"BG","dev":"दुःखेष्वनुद्विग्नमनाः सुखेषु विगतस्पृहः ।\nवीतरागभयक्रोधः स्थितधीर्मुनिरुच्यते ॥","iast":"duḥkheṣvanudvignamanāḥ sukheṣu vigataspṛhaḥ |\nvītarāgabhayakrodhaḥ sthitadhīrmunirucyate","en":"One whose mind is not shaken by sorrow, who does not crave pleasure and is free of fear and anger, is a sage of steady mind.","why":"You do not have to chase good feelings or fear the hard ones.","moods":["sad","anxious"]},{"src":"Bhagavad Gītā 2.57","sys":"BG","dev":"यः सर्वत्रानभिस्नेहस्तत्तत्प्राप्य शुभाशुभम् ।\nनाभिनन्दति न द्वेष्टि तस्य प्रज्ञा प्रतिष्ठिता ॥","iast":"yaḥ sarvatrānabhisnehastattatprāpya śubhāśubham |\nnābhinandati na dveṣṭi tasya prajñā pratiṣṭhitā","en":"One who is unattached everywhere, who neither rejoices nor recoils on meeting good or bad, has steady wisdom.","why":"Hold the good lightly so it can come and go.","moods":["joyful","excited"]},{"src":"Bhagavad Gītā 2.58","sys":"BG","dev":"यदा संहरते चायं कूर्मोऽङ्गानीव सर्वशः ।\nइन्द्रियाणीन्द्रियार्थेभ्यस्तस्य प्रज्ञा प्रतिष्ठिता ॥","iast":"yadā saṃharate cāyaṃ kūrmo'ṅgānīva sarvaśaḥ |\nindriyāṇīndriyārthebhyastasya prajñā pratiṣṭhitā","en":"When one draws the senses in from their objects, as a tortoise draws in its limbs, wisdom is steady.","why":"Turn your attention inward and let the senses go quiet.","moods":["scattered","restless"]},{"src":"Bhagavad Gītā 2.62","sys":"BG","dev":"ध्यायतो विषयान्पुंसः सङ्गस्तेषूपजायते ।\nसङ्गात्सञ्जायते कामः कामात्क्रोधोऽभिजायते ॥","iast":"dhyāyato viṣayānpuṃsaḥ saṅgasteṣūpajāyate |\nsaṅgātsañjāyate kāmaḥ kāmātkrodho'bhijāyate","en":"Thinking about the objects of the senses, attachment to them grows. From attachment comes desire, and from desire comes anger.","why":"Notice where the mind keeps circling, and gently stop feeding it.","moods":["scattered","frustrated"]},{"src":"Bhagavad Gītā 2.63","sys":"BG","dev":"क्रोधाद्भवति सम्मोहः सम्मोहात्स्मृतिविभ्रमः ।\nस्मृतिभ्रंशाद् बुद्धिनाशो बुद्धिनाशात्प्रणश्यति ॥","iast":"krodhādbhavati sammohaḥ sammohātsmṛtivibhramaḥ |\nsmṛtibhraṃśād buddhināśo buddhināśātpraṇaśyati","en":"From anger comes confusion, from confusion a loss of memory, and from that a loss of clear thinking. When clear thinking is lost, a person is lost.","why":"Let the heat pass through the body before you speak or act.","moods":["angry"]},{"src":"Bhagavad Gītā 2.64","sys":"BG","dev":"रागद्वेषविमुक्तैस्तु विषयानिन्द्रियैश्चरन् । (or वियुक्तैस्तु)\nआत्मवश्यैर्विधेयात्मा प्रसादमधिगच्छति ॥","iast":"rāgadveṣavimuktaistu viṣayānindriyaiścaran | (or viyuktaistu)\nātmavaśyairvidheyātmā prasādamadhigacchati","en":"The self-controlled person, moving among the senses free from attraction and aversion, attains peace.","why":"Move through the day without grabbing at what pleases or pushing away what does not.","moods":["frustrated","angry"]},{"src":"Bhagavad Gītā 2.65","sys":"BG","dev":"प्रसादे सर्वदुःखानां हानिरस्योपजायते ।\nप्रसन्नचेतसो ह्याशु बुद्धिः पर्यवतिष्ठते ॥","iast":"prasāde sarvaduḥkhānāṃ hānirasyopajāyate |\nprasannacetaso hyāśu buddhiḥ paryavatiṣṭhate","en":"In that peace, all sorrows come to an end. For the mind of the peaceful soon becomes steady.","why":"Peace first, then clarity. Let the mind settle before you decide anything.","moods":["sad"]},{"src":"Bhagavad Gītā 2.66","sys":"BG","dev":"नास्ति बुद्धिरयुक्तस्य न चायुक्तस्य भावना ।\nन चाभावयतः शान्तिरशान्तस्य कुतः सुखम् ॥","iast":"nāsti buddhirayuktasya na cāyuktasya bhāvanā |\nna cābhāvayataḥ śāntiraśāntasya kutaḥ sukham","en":"There is no steady wisdom for the unsettled, and no peace for those without peace. How can there be happiness without peace?","why":"Peace is the ground. Return to it before you chase anything else.","moods":["restless","scattered"]},{"src":"Bhagavad Gītā 2.70","sys":"BG","dev":"आपूर्यमाणमचलप्रतिष्ठं\nसमुद्रमापः प्रविशन्ति यद्वत् ।\nतद्वत्कामा यं प्रविशन्ति सर्वे\nस शान्तिमाप्नोति न कामकामी ॥","iast":"āpūryamāṇamacalapratiṣṭhaṃ\nsamudramāpaḥ praviśanti yadvat |\ntadvatkāmā yaṃ praviśanti sarve\nsa śāntimāpnoti na kāmakāmī","en":"As the ocean stays still while waters flow into it from all sides, so the one into whom desires flow remains at peace.","why":"Let thoughts arrive like rivers into a still sea.","moods":["peaceful","restless"]},{"src":"Bhagavad Gītā 3.8","sys":"BG","dev":"नियतं कुरु कर्म त्वं कर्म ज्यायो ह्यकर्मणः ।\nशरीरयात्रापि च ते न प्रसिद्ध्येदकर्मणः ॥","iast":"niyataṃ kuru karma tvaṃ karma jyāyo hyakarmaṇaḥ |\nśarīrayātrāpi ca te na prasiddhyedakarmaṇaḥ","en":"Do your assigned work, for action is better than inaction. Even the upkeep of the body cannot be done without action.","why":"Begin with the smallest honest action.","moods":["unmotivated","tired"]},{"src":"Bhagavad Gītā 3.30","sys":"BG","dev":"मयि सर्वाणि कर्माणि संन्यस्याध्यात्मचेतसा ।\nनिराशीर्निर्ममो भूत्वा युध्यस्व विगतज्वरः ॥","iast":"mayi sarvāṇi karmāṇi saṃnyasyādhyātmacetasā |\nnirāśīrnirmamo bhūtvā yudhyasva vigatajvaraḥ","en":"Offer all your actions to the highest, with the mind turned inward. Free of hope and ownership, and free of fever, do your work.","why":"Work without the fever. Do your part and release the outcome.","moods":["overwhelmed","anxious"]},{"src":"Bhagavad Gītā 3.35","sys":"BG","dev":"श्रेयान्स्वधर्मो विगुणः परधर्मात्स्वनुष्ठितात् ।\nस्वधर्मे निधनं श्रेयः परधर्मो भयावहः ॥","iast":"śreyānsvadharmo viguṇaḥ paradharmātsvanuṣṭhitāt |\nsvadharme nidhanaṃ śreyaḥ paradharmo bhayāvahaḥ","en":"Better is your own duty done imperfectly than another's done well. Your own path is the one that is safe to walk.","why":"Stop comparing. Your own path is the one you can walk.","moods":["doubting"]},{"src":"Bhagavad Gītā 3.37","sys":"BG","dev":"काम एष क्रोध एष रजोगुणसमुद्भवः ।\nमहाशनो महापाप्मा विद्ध्येनमिह वैरिणम् ॥","iast":"kāma eṣa krodha eṣa rajoguṇasamudbhavaḥ |\nmahāśano mahāpāpmā viddhyenamiha vairiṇam","en":"It is desire, it is anger, born of restless energy. It devours and does harm. Know it as the enemy here.","why":"Anger is energy. Notice it, then decide where to send it.","moods":["angry","frustrated"]},{"src":"Bhagavad Gītā 4.22","sys":"BG","dev":"यदृच्छालाभसन्तुष्टो द्वन्द्वातीतो विमत्सरः ।\nसमः सिद्धावसिद्धौ च कृत्वापि न निबध्यते ॥","iast":"yadṛcchālābhasantuṣṭo dvandvātīto vimatsaraḥ |\nsamaḥ siddhāvasiddhau ca kṛtvāpi na nibadhyate","en":"Content with what comes without effort, beyond the pairs of opposites and free of envy, steady in success and failure, one is not bound by action.","why":"Feel what has already come to you today, and let that be enough.","moods":["grateful","peaceful"]},{"src":"Bhagavad Gītā 4.39","sys":"BG","dev":"श्रद्धावाँल्लभते ज्ञानं तत्परः संयतेन्द्रियः ।\nज्ञानं लब्ध्वा परां शान्तिमचिरेणाधिगच्छति ॥","iast":"śraddhāvā~llabhate jñānaṃ tatparaḥ saṃyatendriyaḥ |\njñānaṃ labdhvā parāṃ śāntimacireṇādhigacchati","en":"One who has faith, who is devoted and has mastered the senses, gains wisdom. Having gained it, they soon find lasting peace.","why":"Trust the process enough to keep showing up.","moods":["doubting","unmotivated"]},{"src":"Bhagavad Gītā 5.10","sys":"BG","dev":"ब्रह्मण्याधाय कर्माणि सङ्गं त्यक्त्वा करोति यः ।\nलिप्यते न स पापेन पद्मपत्रमिवाम्भसा ॥","iast":"brahmaṇyādhāya karmāṇi saṅgaṃ tyaktvā karoti yaḥ |\nlipyate na sa pāpena padmapatramivāmbhasā","en":"One who acts without attachment, offering actions to the highest, is untouched by wrong, as a lotus leaf is untouched by water.","why":"Let the day's worries run off you like water off a lotus leaf.","moods":["overwhelmed","anxious"]},{"src":"Bhagavad Gītā 5.18","sys":"BG","dev":"विद्याविनयसम्पन्ने ब्राह्मणे गवि हस्तिनि ।\nशुनि चैव श्वपाके च पण्डिताः समदर्शिनः ॥","iast":"vidyāvinayasampanne brāhmaṇe gavi hastini |\nśuni caiva śvapāke ca paṇḍitāḥ samadarśinaḥ","en":"The wise look with an equal eye on a learned and humble teacher, a cow, an elephant, a dog and an outcast.","why":"Look for what you share with everyone around you.","moods":["lonely","peaceful"]},{"src":"Bhagavad Gītā 5.20","sys":"BG","dev":"न प्रहृष्येत्प्रियं प्राप्य नोद्विजेत्प्राप्य चाप्रियम् ।\nस्थिरबुद्धिरसम्मूढो ब्रह्मविद् ब्रह्मणि स्थितः ॥","iast":"na prahṛṣyetpriyaṃ prāpya nodvijetprāpya cāpriyam |\nsthirabuddhirasammūḍho brahmavid brahmaṇi sthitaḥ","en":"Neither rejoicing on gaining the pleasant nor shrinking on gaining the unpleasant, steady and unbewildered, one rests in the highest.","why":"Enjoy the high without gripping it. Stay steady.","moods":["excited","grateful"]},{"src":"Bhagavad Gītā 5.29","sys":"BG","dev":"भोक्तारं यज्ञतपसां सर्वलोकमहेश्वरम् ।\nसुहृदं सर्वभूतानां ज्ञात्वा मां शान्तिमृच्छति ॥","iast":"bhoktāraṃ yajñatapasāṃ sarvalokamaheśvaram |\nsuhṛdaṃ sarvabhūtānāṃ jñātvā māṃ śāntimṛcchati","en":"Knowing the highest as the friend of all beings, one attains peace.","why":"Even when no one is near, you are held within something larger.","moods":["lonely","peaceful"]},{"src":"Bhagavad Gītā 6.5","sys":"BG","dev":"उद्धरेदात्मनात्मानं नात्मानमवसादयेत् ।\nआत्मैव ह्यात्मनो बन्धुरात्मैव रिपुरात्मनः ॥","iast":"uddharedātmanātmānaṃ nātmānamavasādayet |\nātmaiva hyātmano bandhurātmaiva ripurātmanaḥ","en":"Lift yourself by your own effort and do not let yourself sink. The self alone is its own friend, and its own enemy.","why":"Stand wide and strong. Be your own ally today.","moods":["doubting"]},{"src":"Bhagavad Gītā 6.6","sys":"BG","dev":"बन्धुरात्मात्मनस्तस्य येनात्मैवात्मना जितः ।\nअनात्मनस्तु शत्रुत्वे वर्तेतात्मैव शत्रुवत् ॥","iast":"bandhurātmātmanastasya yenātmaivātmanā jitaḥ |\nanātmanastu śatrutve vartetātmaiva śatruvat","en":"For one who has conquered the mind, the mind is a friend. For one who has not, the mind acts as an enemy.","why":"Speak to yourself the way you would to a good friend.","moods":["doubting","sad"]},{"src":"Bhagavad Gītā 6.7","sys":"BG","dev":"जितात्मनः प्रशान्तस्य परमात्मा समाहितः ।\nशीतोष्णसुखदुःखेषु तथा मानापमानयोः ॥","iast":"jitātmanaḥ praśāntasya paramātmā samāhitaḥ |\nśītoṣṇasukhaduḥkheṣu tathā mānāpamānayoḥ","en":"For one who has mastered the mind and become peaceful, the highest Self is steady in cold and heat, joy and sorrow, honour and dishonour.","why":"Calm first. The rest can wait.","moods":["angry","peaceful"]},{"src":"Bhagavad Gītā 6.16","sys":"BG","dev":"नात्यश्नतस्तु योगोऽस्ति न चैकान्तमनश्नतः ।\nन चातिस्वप्नशीलस्य जाग्रतो नैव चार्जुन ॥","iast":"nātyaśnatastu yogo'sti na caikāntamanaśnataḥ |\nna cātisvapnaśīlasya jāgrato naiva cārjuna","en":"Yoga is not for one who eats too much or too little, nor for one who sleeps too much or too little.","why":"Rest properly, eat properly and then practise. Balance is the work.","moods":["tired"]},{"src":"Bhagavad Gītā 6.17","sys":"BG","dev":"युक्ताहारविहारस्य युक्तचेष्टस्य कर्मसु ।\nयुक्तस्वप्नावबोधस्य योगो भवति दुःखहा ॥","iast":"yuktāhāravihārasya yuktaceṣṭasya karmasu |\nyuktasvapnāvabodhasya yogo bhavati duḥkhahā","en":"For one who is moderate in food and recreation, in action, and in sleep and waking, yoga puts an end to sorrow.","why":"Balance, not more effort, is the remedy for exhaustion.","moods":["tired"]},{"src":"Bhagavad Gītā 6.19","sys":"BG","dev":"यथा दीपो निवातस्थो नेङ्गते सोपमा स्मृता ।\nयोगिनो यतचित्तस्य युञ्जतो योगमात्मनः ॥","iast":"yathā dīpo nivātastho neṅgate sopamā smṛtā |\nyogino yatacittasya yuñjato yogamātmanaḥ","en":"As a lamp in a windless place does not flicker, so is the yogi whose mind is controlled and absorbed in the Self.","why":"Be the flame in a still room.","moods":["restless","peaceful"]},{"src":"Bhagavad Gītā 6.20","sys":"BG","dev":"यत्रोपरमते चित्तं निरुद्धं योगसेवया ।\nयत्र चैवात्मनात्मानं पश्यन्नात्मनि तुष्यति ॥","iast":"yatroparamate cittaṃ niruddhaṃ yogasevayā |\nyatra caivātmanātmānaṃ paśyannātmani tuṣyati","en":"When the mind, restrained by the practice of yoga, becomes still, one sees the Self by the Self and is content.","why":"Stillness is not empty. Sit in it for a few breaths.","moods":["peaceful"]},{"src":"Bhagavad Gītā 6.23","sys":"BG","dev":"तं विद्याद् दुःखसंयोगवियोगं योगसंज्ञितम् ।\nस निश्चयेन योक्तव्यो योगोऽनिर्विण्णचेतसा ॥","iast":"taṃ vidyād duḥkhasaṃyogaviyogaṃ yogasaṃjñitam |\nsa niścayena yoktavyo yogo'nirviṇṇacetasā","en":"Know that yoga is freedom from contact with pain. Practise it with determination and an undespairing mind.","why":"Keep going gently. Hope is part of the practice.","moods":["sad","unmotivated"]},{"src":"Bhagavad Gītā 6.26","sys":"BG","dev":"यतो यतो निश्चरति मनश्चञ्चलमस्थिरम् ।\nततस्ततो नियम्यैतदात्मन्येव वशं नयेत् ॥","iast":"yato yato niścarati manaścañcalamasthiram |\ntatastato niyamyaitadātmanyeva vaśaṃ nayet","en":"Wherever the restless, unsteady mind wanders, draw it back and bring it under the control of the Self.","why":"The mind wanders. Bringing it back, again and again, is the practice.","moods":["restless","scattered"]},{"src":"Bhagavad Gītā 6.27","sys":"BG","dev":"प्रशान्तमनसं ह्येनं योगिनं सुखमुत्तमम् ।\nउपैति शान्तरजसं ब्रह्मभूतमकल्मषम् ॥","iast":"praśāntamanasaṃ hyenaṃ yoginaṃ sukhamuttamam |\nupaiti śāntarajasaṃ brahmabhūtamakalmaṣam","en":"Supreme happiness comes to the yogi whose mind is peaceful, whose restlessness is stilled and who is free of stain.","why":"Rise tall and let the arms lift the feeling.","moods":["joyful","peaceful"]},{"src":"Bhagavad Gītā 6.28","sys":"BG","dev":"युञ्जन्नेवं सदात्मानं योगी विगतकल्मषः ।\nसुखेन ब्रह्मसंस्पर्शमत्यन्तं सुखमश्नुते ॥","iast":"yuñjannevaṃ sadātmānaṃ yogī vigatakalmaṣaḥ |\nsukhena brahmasaṃsparśamatyantaṃ sukhamaśnute","en":"Constantly joining the self with yoga, free from impurity, the yogi easily enjoys the endless bliss of contact with the highest.","why":"Joy comes more easily when practice is regular.","moods":["joyful"]},{"src":"Bhagavad Gītā 6.29","sys":"BG","dev":"सर्वभूतस्थमात्मानं सर्वभूतानि चात्मनि ।\nईक्षते योगयुक्तात्मा सर्वत्र समदर्शनः ॥","iast":"sarvabhūtasthamātmānaṃ sarvabhūtāni cātmani |\nīkṣate yogayuktātmā sarvatra samadarśanaḥ","en":"One whose mind is steadied in yoga sees the Self in all beings and all beings in the Self, seeing the same everywhere.","why":"You are connected, even when no one else is in the room.","moods":["lonely"]},{"src":"Bhagavad Gītā 6.30","sys":"BG","dev":"यो मां पश्यति सर्वत्र सर्वं च मयि पश्यति ।\nतस्याहं न प्रणश्यामि स च मे न प्रणश्यति ॥","iast":"yo māṃ paśyati sarvatra sarvaṃ ca mayi paśyati |\ntasyāhaṃ na praṇaśyāmi sa ca me na praṇaśyati","en":"For one who sees me everywhere and sees everything in me, I am never lost, and neither are they lost to me.","why":"Nothing real is ever truly separate from you.","moods":["lonely"]},{"src":"Bhagavad Gītā 6.32","sys":"BG","dev":"आत्मौपम्येन सर्वत्र समं पश्यति योऽर्जुन ।\nसुखं वा यदि वा दुःखं स योगी परमो मतः ॥","iast":"ātmaupamyena sarvatra samaṃ paśyati yo'rjuna |\nsukhaṃ vā yadi vā duḥkhaṃ sa yogī paramo mataḥ","en":"One who sees the pleasure and pain of others as if they were one's own is considered the best yogi.","why":"Reach toward someone today, even in a small way.","moods":["lonely","grateful"]},{"src":"Bhagavad Gītā 6.35","sys":"BG","dev":"असंशयं महाबाहो मनो दुर्निग्रहं चलम् ।\nअभ्यासेन तु कौन्तेय वैराग्येण च गृह्यते ॥","iast":"asaṃśayaṃ mahābāho mano durnigrahaṃ calam |\nabhyāsena tu kaunteya vairāgyeṇa ca gṛhyate","en":"The mind is restless and hard to restrain, no doubt. Yet through steady practice and letting go it can be held.","why":"Slow, rhythmic movement gives a restless mind something to follow.","moods":["restless"]},{"src":"Bhagavad Gītā 6.40","sys":"BG","dev":"पार्थ नैवेह नामुत्र विनाशस्तस्य विद्यते ।\nन हि कल्याणकृत्कश्चिद् दुर्गतिं तात गच्छति ॥","iast":"pārtha naiveha nāmutra vināśastasya vidyate |\nna hi kalyāṇakṛtkaścid durgatiṃ tāta gacchati","en":"Neither here nor hereafter is there ruin for such a person. No one who does good ever comes to a bad end.","why":"Your sincere effort counts even when you cannot see results.","moods":["anxious","doubting"]},{"src":"Bhagavad Gītā 8.7","sys":"BG","dev":"तस्मात्सर्वेषु कालेषु मामनुस्मर युध्य च ।\nमय्यर्पितमनोबुद्धिर्मामेवैष्यस्यसंशयः (orसंशयम्) ॥","iast":"tasmātsarveṣu kāleṣu māmanusmara yudhya ca |\nmayyarpitamanobuddhirmāmevaiṣyasyasaṃśayaḥ (orsaṃśayam)","en":"Therefore at all times remember the highest and do your work. With mind and intellect fixed there, you will surely arrive.","why":"Bring your full attention to this moment and act.","moods":["excited","overwhelmed"]},{"src":"Bhagavad Gītā 9.22","sys":"BG","dev":"अनन्याश्चिन्तयन्तो मां ये जनाः पर्युपासते ।\nतेषां नित्याभियुक्तानां योगक्षेमं वहाम्यहम् ॥","iast":"ananyāścintayanto māṃ ye janāḥ paryupāsate |\nteṣāṃ nityābhiyuktānāṃ yogakṣemaṃ vahāmyaham","en":"For those who think of me alone and are steadily devoted, I bring what they lack and preserve what they have.","why":"You do not have to carry everything alone.","moods":["anxious","overwhelmed"]},{"src":"Bhagavad Gītā 9.26","sys":"BG","dev":"पत्रं पुष्पं फलं तोयं यो मे भक्त्या प्रयच्छति ।\nतदहं भक्त्युपहृतमश्नामि प्रयतात्मनः ॥","iast":"patraṃ puṣpaṃ phalaṃ toyaṃ yo me bhaktyā prayacchati |\ntadahaṃ bhaktyupahṛtamaśnāmi prayatātmanaḥ","en":"Whoever offers me with love a leaf, a flower, a fruit or water, I accept that loving offering.","why":"The size of the gift matters less than the love in it.","moods":["grateful"]},{"src":"Bhagavad Gītā 9.29","sys":"BG","dev":"समोऽहं सर्वभूतेषु न मे द्वेष्योऽस्ति न प्रियः ।\nये भजन्ति तु मां भक्त्या मयि ते तेषु चाप्यहम् ॥","iast":"samo'haṃ sarvabhūteṣu na me dveṣyo'sti na priyaḥ |\nye bhajanti tu māṃ bhaktyā mayi te teṣu cāpyaham","en":"I am the same to all beings. None is hateful or dear to me. But those who worship with devotion are in me and I am in them.","why":"You belong, exactly as you are.","moods":["lonely"]},{"src":"Bhagavad Gītā 10.9","sys":"BG","dev":"मच्चित्ता मद्गतप्राणा बोधयन्तः परस्परम् ।\nकथयन्तश्च मां नित्यं तुष्यन्ति च रमन्ति च ॥","iast":"maccittā madgataprāṇā bodhayantaḥ parasparam |\nkathayantaśca māṃ nityaṃ tuṣyanti ca ramanti ca","en":"With minds turned to me and lives given to me, enlightening one another and always speaking of me, they are content and delighted.","why":"Joy grows when it is shared. Talk to someone you trust.","moods":["joyful","grateful"]},{"src":"Bhagavad Gītā 12.13","sys":"BG","dev":"अद्वेष्टा सर्वभूतानां मैत्रः करुण एव च ।\nनिर्ममो निरहङ्कारः समदुःखसुखः क्षमी ॥","iast":"adveṣṭā sarvabhūtānāṃ maitraḥ karuṇa eva ca |\nnirmamo nirahaṅkāraḥ samaduḥkhasukhaḥ kṣamī","en":"One who hates no being, who is friendly and compassionate, free from possessiveness and ego, even-minded in pain and pleasure, and patient.","why":"Meet the next person with friendliness. It softens you too.","moods":["angry","lonely"]},{"src":"Bhagavad Gītā 12.14","sys":"BG","dev":"सन्तुष्टः सततं योगी यतात्मा दृढनिश्चयः ।\nमय्यर्पितमनोबुद्धिर्यो मद्भक्तः स मे प्रियः ॥","iast":"santuṣṭaḥ satataṃ yogī yatātmā dṛḍhaniścayaḥ |\nmayyarpitamanobuddhiryo madbhaktaḥ sa me priyaḥ","en":"Always content, self-controlled, firm in resolve, with mind and intellect given over, such a devotee is dear to me.","why":"Contentment is a practice, not a reward.","moods":["grateful","peaceful"]},{"src":"Bhagavad Gītā 12.15","sys":"BG","dev":"यस्मान्नोद्विजते लोको लोकान्नोद्विजते च यः ।\nहर्षामर्षभयोद्वेगैर्मुक्तो यः स च मे प्रियः ॥","iast":"yasmānnodvijate loko lokānnodvijate ca yaḥ |\nharṣāmarṣabhayodvegairmukto yaḥ sa ca me priyaḥ","en":"One by whom the world is not disturbed, and who is not disturbed by the world, free from elation, impatience, fear and anxiety, is dear to me.","why":"Be a calm presence for those around you.","moods":["peaceful","angry"]},{"src":"Bhagavad Gītā 13.28","sys":"BG","dev":"समं सर्वेषु भूतेषु तिष्ठन्तं परमेश्वरम् ।\nविनश्यत्स्वविनश्यन्तं यः पश्यति स पश्यति ॥","iast":"samaṃ sarveṣu bhūteṣu tiṣṭhantaṃ parameśvaram |\nvinaśyatsvavinaśyantaṃ yaḥ paśyati sa paśyati","en":"Seeing the same lord present everywhere, one does not harm oneself by oneself, and so reaches the highest goal.","why":"Do no harm to yourself today. Start there.","moods":["lonely","peaceful"]},{"src":"Bhagavad Gītā 14.24","sys":"BG","dev":"समदुःखसुखः स्वस्थः समलोष्टाश्मकाञ्चनः ।\nतुल्यप्रियाप्रियो धीरस्तुल्यनिन्दात्मसंस्तुतिः ॥","iast":"samaduḥkhasukhaḥ svasthaḥ samaloṣṭāśmakāñcanaḥ |\ntulyapriyāpriyo dhīrastulyanindātmasaṃstutiḥ","en":"Equal in pain and pleasure, steady in the Self, regarding a clod, a stone and gold alike, the same toward loved and unloved, steady in praise and blame.","why":"Let praise and blame pass through you without taking root.","moods":["peaceful","frustrated"]},{"src":"Bhagavad Gītā 17.15","sys":"BG","dev":"अनुद्वेगकरं वाक्यं सत्यं प्रियहितं च यत् ।\nस्वाध्यायाभ्यसनं चैव वाङ्मयं तप उच्यते ॥","iast":"anudvegakaraṃ vākyaṃ satyaṃ priyahitaṃ ca yat |\nsvādhyāyābhyasanaṃ caiva vāṅmayaṃ tapa ucyate","en":"Speech that does not agitate, that is truthful, pleasant and beneficial, and regular study are called the austerity of speech.","why":"Before you speak, check: is it true, kind and useful?","moods":["angry","frustrated"]},{"src":"Bhagavad Gītā 17.16","sys":"BG","dev":"मनः प्रसादः सौम्यत्वं मौनमात्मविनिग्रहः ।\nभावसंशुद्धिरित्येतत्तपो मानसमुच्यते ॥","iast":"manaḥ prasādaḥ saumyatvaṃ maunamātmavinigrahaḥ |\nbhāvasaṃśuddhirityetattapo mānasamucyate","en":"Serenity of mind, gentleness, silence, self-restraint and purity of heart are called the austerity of the mind.","why":"Quiet is a strength. Practise some today.","moods":["peaceful","angry"]},{"src":"Bhagavad Gītā 18.58","sys":"BG","dev":"मच्चित्तः सर्वदुर्गाणि मत्प्रसादात्तरिष्यसि ।\nअथ चेत्त्वमहंकारान्न श्रोष्यसि विनङ्क्ष्यसि ॥","iast":"maccittaḥ sarvadurgāṇi matprasādāttariṣyasi |\natha cettvamahaṃkārānna śroṣyasi vinaṅkṣyasi","en":"With your mind on the highest you will cross all difficulties by its grace.","why":"Keep your attention on what is steady and the obstacles will shrink.","moods":["anxious","overwhelmed"]},{"src":"Bhagavad Gītā 18.66","sys":"BG","dev":"सर्वधर्मान्परित्यज्य मामेकं शरणं व्रज ।\nअहं त्वा सर्वपापेभ्यो मोक्षयिष्यामि मा शुचः ॥","iast":"sarvadharmānparityajya māmekaṃ śaraṇaṃ vraja |\nahaṃ tvā sarvapāpebhyo mokṣayiṣyāmi mā śucaḥ","en":"Let go of every way you try to carry it all, and take refuge in the one source. You will be freed from what weighs on you. Do not grieve.","why":"Lying still, you are allowed to put everything down for a while.","moods":["overwhelmed","grieving"]},{"src":"Bhagavad Gītā 18.78","sys":"BG","dev":"यत्र योगेश्वरः कृष्णो यत्र पार्थो धनुर्धरः ।\nतत्र श्रीर्विजयो भूतिर्ध्रुवा नीतिर्मतिर्मम ॥","iast":"yatra yogeśvaraḥ kṛṣṇo yatra pārtho dhanurdharaḥ |\ntatra śrīrvijayo bhūtirdhruvā nītirmatirmama","en":"Where there is the lord of yoga and the archer, there are fortune, victory, prosperity and firm wisdom. This is my conviction.","why":"Combine steady wisdom with real effort, and you can move forward.","moods":["excited","unmotivated"]},{"src":"Yoga Sūtra 1.2","sys":"YS","dev":"योगश्चित्तवृत्तिनिरोधः ॥","iast":"yogaścittavṛttinirodhaḥ","en":"Yoga is the stilling of the fluctuations of the mind.","why":"Notice the mind's movement without chasing it.","moods":["scattered","restless"]},{"src":"Yoga Sūtra 1.3","sys":"YS","dev":"तदा द्रष्टुः स्वरूपेऽवस्थानम् ॥","iast":"tadā draṣṭuḥ svarūpe'vasthānam","en":"Then the seer rests in its own true nature.","why":"When the waves settle, you can see the bottom.","moods":["peaceful"]},{"src":"Yoga Sūtra 1.12","sys":"YS","dev":"अभ्यासवैराग्याभ्यां तन्निरोधः ॥","iast":"abhyāsavairāgyābhyāṃ tannirodhaḥ","en":"The mind settles through practice and through letting go.","why":"Keep showing up. Let go of how it should feel.","moods":["restless","unmotivated"]},{"src":"Yoga Sūtra 1.13","sys":"YS","dev":"तत्र स्थितौ यत्नोऽभ्यासः ॥","iast":"tatra sthitau yatno'bhyāsaḥ","en":"Practice is the effort to remain steady in that state.","why":"Effort here means returning, not forcing.","moods":["unmotivated"]},{"src":"Yoga Sūtra 1.14","sys":"YS","dev":"स तु दीर्घकालनैरन्तर्यसत्कारासेवितो दृढभूमिः ॥","iast":"sa tu dīrghakālanairantaryasatkārāsevito dṛḍhabhūmiḥ","en":"Practice becomes firmly grounded when it is kept up for a long time, without break and with devotion.","why":"Small and regular beats big and rare.","moods":["unmotivated","frustrated"]},{"src":"Yoga Sūtra 1.20","sys":"YS","dev":"श्रद्धावीर्यस्मृतिसमाधिप्रज्ञापूर्वक इतरेषाम् ॥","iast":"śraddhāvīryasmṛtisamādhiprajñāpūrvaka itareṣām","en":"For many, steadiness comes through faith, energy, memory, absorption and insight, each building on the last.","why":"Start with a little faith and a small effort. The rest follows.","moods":["doubting"]},{"src":"Yoga Sūtra 1.21","sys":"YS","dev":"तीव्रसंवेगानामासन्नः ॥","iast":"tīvrasaṃvegānāmāsannaḥ","en":"For those whose resolve is intense, the goal is near.","why":"Use this energy. Point it at one thing.","moods":["excited","unmotivated"]},{"src":"Yoga Sūtra 1.23","sys":"YS","dev":"ईश्वरप्रणिधानाद्वा ॥","iast":"īśvarapraṇidhānādvā","en":"Or the mind settles through surrender to something greater than oneself.","why":"You are allowed to hand some of it over.","moods":["overwhelmed","anxious"]},{"src":"Yoga Sūtra 1.31","sys":"YS","dev":"दुःखदौर्मनस्याङ्गमेजयत्वश्वासप्रश्वासा विक्षेपसहभुवः ॥","iast":"duḥkhadaurmanasyāṅgamejayatvaśvāsapraśvāsā vikṣepasahabhuvaḥ","en":"Pain, despair, trembling of the body and uneven breathing accompany a distracted mind.","why":"If the breath is uneven, begin by smoothing it.","moods":["sad","anxious"]},{"src":"Yoga Sūtra 1.32","sys":"YS","dev":"तत्प्रतिषेधार्थमेकतत्त्वाभ्यासः ॥","iast":"tatpratiṣedhārthamekatattvābhyāsaḥ","en":"To prevent these distractions, practise focusing on a single principle.","why":"Choose one thing to rest on: the breath, a sound, a point.","moods":["scattered"]},{"src":"Yoga Sūtra 1.33","sys":"YS","dev":"मैत्रीकरुणामुदितोपेक्षाणां सुखदुःखपुण्यापुण्यविषयाणां भावनातश्चित्तप्रसादनम् ॥","iast":"maitrīkaruṇāmuditopekṣāṇāṃ sukhaduḥkhapuṇyāpuṇyaviṣayāṇāṃ bhāvanātaścittaprasādanam","en":"Cultivate friendliness toward the happy, compassion for the suffering, joy for the good and calm toward the faulty, and the mind becomes clear.","why":"Begin by offering that friendliness to yourself.","moods":["lonely","angry","grateful"]},{"src":"Yoga Sūtra 1.34","sys":"YS","dev":"प्रच्छर्दनविधारणाभ्यां वा प्राणस्य ॥","iast":"pracchardanavidhāraṇābhyāṃ vā prāṇasya","en":"The mind grows calm through a slow, controlled exhalation and a gentle pause of the breath.","why":"When thoughts race, begin with the breath. Make the exhale longer than the inhale.","moods":["anxious","restless"]},{"src":"Yoga Sūtra 1.36","sys":"YS","dev":"विशोका वा ज्योतिष्मती ॥","iast":"viśokā vā jyotiṣmatī","en":"Or the mind finds steadiness by turning toward the inner light that is free of sorrow.","why":"Place a hand on your heart and breathe into it for a few rounds.","moods":["sad","grieving"]},{"src":"Yoga Sūtra 1.38","sys":"YS","dev":"स्वप्ननिद्राज्ञानालम्बनं वा ॥","iast":"svapnanidrājñānālambanaṃ vā","en":"Or by resting the mind on the knowledge gained in dream and deep sleep.","why":"Sleep is also a teacher. Rest without guilt.","moods":["tired"]},{"src":"Yoga Sūtra 1.39","sys":"YS","dev":"यथाभिमतध्यानाद्वा ॥","iast":"yathābhimatadhyānādvā","en":"Or by meditating on whatever is dear to you.","why":"Hold someone or something kind in mind for a few breaths.","moods":["anxious","sad","joyful"]},{"src":"Yoga Sūtra 2.1","sys":"YS","dev":"तपःस्वाध्यायेश्वरप्रणिधानानि क्रियायोगः ॥","iast":"tapaḥsvādhyāyeśvarapraṇidhānāni kriyāyogaḥ","en":"Discipline, self-study and surrender make up the yoga of action.","why":"Do the work, learn from it, and let go of the result.","moods":["unmotivated","excited"]},{"src":"Yoga Sūtra 2.11","sys":"YS","dev":"ध्यानहेयास्तद्वृत्तयः ॥","iast":"dhyānaheyāstadvṛttayaḥ","en":"The surges of these afflictions are quieted by meditation.","why":"Sit, breathe and let the surge rise and fall.","moods":["angry","anxious"]},{"src":"Yoga Sūtra 2.16","sys":"YS","dev":"हेयं दुःखमनागतम् ॥","iast":"heyaṃ duḥkhamanāgatam","en":"Pain that has not yet come can be avoided.","why":"Most of what you are bracing for has not happened. Come back to now.","moods":["anxious"]},{"src":"Yoga Sūtra 2.28","sys":"YS","dev":"योगाङ्गानुष्ठानादशुद्धिक्षये ज्ञानदीप्तिराविवेकख्यातेः ॥","iast":"yogāṅgānuṣṭhānādaśuddhikṣaye jñānadīptirāvivekakhyāteḥ","en":"Through steady practice of the limbs of yoga, impurities fade and the light of knowledge grows.","why":"Clarity arrives gradually. Keep practising.","moods":["doubting","unmotivated"]},{"src":"Yoga Sūtra 2.32","sys":"YS","dev":"शौचसन्तोषतपःस्वाध्यायेश्वरप्रणिधानानि नियमाः ॥","iast":"śaucasantoṣatapaḥsvādhyāyeśvarapraṇidhānāni niyamāḥ","en":"Cleanliness, contentment, discipline, self-study and surrender are the observances.","why":"Pick one of these five to live by today.","moods":["grateful","unmotivated"]},{"src":"Yoga Sūtra 2.33","sys":"YS","dev":"वितर्कबाधने प्रतिपक्षभावनम् ॥","iast":"vitarkabādhane pratipakṣabhāvanam","en":"When disturbed by harmful thoughts, cultivate their opposite.","why":"Answer the harsh thought with a kind one.","moods":["angry","frustrated","doubting"]},{"src":"Yoga Sūtra 2.35","sys":"YS","dev":"अहिंसाप्रतिष्ठायां तत्सन्निधौ वैरत्यागः ॥","iast":"ahiṃsāpratiṣṭhāyāṃ tatsannidhau vairatyāgaḥ","en":"When non-harming is firmly held, hostility falls away in its presence.","why":"Gentleness toward yourself is the first step toward gentleness with others.","moods":["angry"]},{"src":"Yoga Sūtra 2.42","sys":"YS","dev":"सन्तोषादनुत्तमः सुखलाभः ॥","iast":"santoṣādanuttamaḥ sukhalābhaḥ","en":"From contentment, unsurpassed happiness is gained.","why":"Notice what is already enough, right now.","moods":["joyful","grateful"]},{"src":"Yoga Sūtra 2.46","sys":"YS","dev":"स्थिरसुखमासनम् ॥","iast":"sthirasukhamāsanam","en":"Posture should be steady and comfortable.","why":"Find the version of the pose that feels easy to stay in.","moods":["peaceful","tired","restless"]},{"src":"Yoga Sūtra 2.47","sys":"YS","dev":"प्रयत्नशैथिल्यानन्तसमापत्तिभ्याम् ॥","iast":"prayatnaśaithilyānantasamāpattibhyām","en":"Ease in a posture comes by relaxing effort and resting the attention on the boundless.","why":"Rest is part of practice. Release the effort.","moods":["tired"]},{"src":"Yoga Sūtra 2.48","sys":"YS","dev":"ततो द्वन्द्वानभिघातः ॥","iast":"tato dvandvānabhighātaḥ","en":"From that, one is no longer struck by the pairs of opposites.","why":"Heat and cold, praise and blame. You can stay level through both.","moods":["sad","frustrated","anxious"]},{"src":"Yoga Sūtra 2.49","sys":"YS","dev":"तस्मिन् सति श्वासप्रश्वासयोर्गतिविच्छेदः प्राणायामः ॥","iast":"tasmin sati śvāsapraśvāsayorgativicchedaḥ prāṇāyāmaḥ","en":"Once posture is steady, regulating the flow of inhalation and exhalation is pranayama.","why":"Settle the body, then lengthen the breath.","moods":["restless","anxious"]},{"src":"Yoga Sūtra 2.54","sys":"YS","dev":"स्वविषयासम्प्रयोगे चित्तस्य स्वरूपानुकार इवेन्द्रियाणां प्रत्याहारः ॥","iast":"svaviṣayāsamprayoge cittasya svarūpānukāra ivendriyāṇāṃ pratyāhāraḥ","en":"Withdrawing the senses means they stop engaging with their objects and follow the mind inward.","why":"Close your eyes for a few breaths and let the outside fall away.","moods":["scattered"]},{"src":"Yoga Sūtra 3.1","sys":"YS","dev":"देशबन्धश्चित्तस्य धारणा ॥","iast":"deśabandhaścittasya dhāraṇā","en":"Concentration is holding the mind in one place.","why":"Choose one point to rest on: the standing foot, or the breath.","moods":["scattered"]},{"src":"Yoga Sūtra 3.2","sys":"YS","dev":"तत्र प्रत्ययैकतानता ध्यानम् ॥","iast":"tatra pratyayaikatānatā dhyānam","en":"Meditation is an unbroken flow of attention toward that one point.","why":"Stay with one thing for a little longer than is comfortable.","moods":["scattered","peaceful"]},{"src":"Yoga Sūtra 3.10","sys":"YS","dev":"तस्य प्रशान्तवाहिता संस्कारात् ॥","iast":"tasya praśāntavāhitā saṃskārāt","en":"With practice the mind flows on in a calm, undisturbed stream.","why":"Each quiet minute makes the next one easier.","moods":["peaceful"]},{"src":"Yoga Sūtra 3.47","sys":"YS","dev":"रूपलावण्यबलवज्रसंहननत्वानि कायसम्पत् ॥","iast":"rūpalāvaṇyabalavajrasaṃhananatvāni kāyasampat","en":"Beauty, grace, strength and firmness make up the body's perfection.","why":"Move with strength and grace, and enjoy the body you have.","moods":["excited","joyful"]}];
 
 var MOODS = [
   { id: 'anxious', label: 'Anxious', words: ['anxious','anxiety','worr','nervous','panic','afraid','scared','fear','tense','on edge','stress','dread','uneasy'] },
@@ -544,7 +956,7 @@ function startPose(key) {
 }
 
 /* ---------- Choosing a verse and a posture ---------- */
-var state = { moods: [], energy: 'steady', verse: null, pose: null, seenV: [], seenP: [], char: 'arun', charPref: 'alt' };
+var state = { touched: false, moods: [], energy: 'steady', verse: null, pose: null, seenV: [], seenP: [], char: 'arun', charPref: 'alt' };
 var CHARS = {
   asha: { label: 'Asha', top: '#C8323C', legs: '#B22C37', skin: '#F1C7A2', hair: '#2C3C93', mat: '#2F3F8F', long: true, leaf: '#BCCBEA', leaf2: '#92A8D8' },
   arun: { label: 'Arun', top: '#7DA877', legs: '#2E6E78', skin: '#EFBD95', hair: '#7A4A2E', mat: '#3D6F7A', long: false, leaf: '#C3DBB8', leaf2: '#92BD8A' }
@@ -662,7 +1074,8 @@ function refreshControls() {
   document.querySelectorAll('#seg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.e === state.energy ? 'true' : 'false'); });
   var s = $('#summary'); if (s) s.innerHTML = summaryHTML();
   var h = state.moods.concat([state.energy]).join('-');
-  if (location.hash.slice(1) !== h) { try { location.hash = h; } catch (e) {} }
+  /* the address only records a mood once the visitor has chosen one, so a fresh visit keeps a clean URL */
+  if (state.touched && location.hash.slice(1) !== h) { try { history.replaceState(null, '', '#' + h); } catch (e) {} }
 }
 
 function applySelection(moods, energy, scroll) {
@@ -694,6 +1107,7 @@ $('#ask').addEventListener('submit', function (e) {
   if (!text) { $('#hint').textContent = 'Write a few words, or pick a mood below.'; return; }
   var r = parseText(text);
   if (!r.moods.length && !r.energy) { $('#hint').textContent = 'I could not pick out a mood from that. Choose the ones closest to how you feel.'; return; }
+  state.touched = true;
   var moods = r.moods.length ? r.moods : state.moods, energy = r.energy || state.energy;
   var msg = 'This sounds like: ' + (r.moods.length ? r.moods.map(moodLabel).join(' + ').toLowerCase() : 'no specific mood') + ', with ' + ENERGY_LABEL[energy] + '. Not quite right? Adjust below.';
   $('#hint').textContent = msg;
@@ -707,14 +1121,14 @@ function buildControls() {
   }).join('');
   $('#chips').addEventListener('click', function (e) {
     var b = e.target.closest('.chip'); if (!b) return;
-    $('#hint').textContent = '';
+    $('#hint').textContent = ''; state.touched = true;
     var id = b.dataset.id, moods = state.moods.slice(), i = moods.indexOf(id);
     if (i !== -1) moods.splice(i, 1); else { moods.push(id); if (moods.length > 2) moods.shift(); }
     applySelection(moods, state.energy, true);
   });
   $('#seg').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    state.energy = b.dataset.e; choosePose(); renderPose(); refreshControls();
+    state.touched = true; state.energy = b.dataset.e; choosePose(); renderPose(); refreshControls();
   });
   $('#results').addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
@@ -741,7 +1155,12 @@ window.addEventListener('hashchange', function () {
 
 buildControls();
 $('#count').textContent = 'Verses and postures chosen to match you, never the same twice in a row.';
-var start = readHash() || { moods: ['tired', 'excited'], energy: 'low' };
+function randomStart() {
+  var ids = MOODS.map(function (m) { return m.id; }), a = ids[rnd(ids.length)], moods = [a];
+  if (Math.random() < 0.7) { var b = ids[rnd(ids.length)]; if (b !== a) moods.push(b); }
+  return { moods: moods, energy: ['low', 'steady', 'high'][rnd(3)] };
+}
+var start = readHash() || randomStart();
 applySelection(start.moods, start.energy, false);
 
 
