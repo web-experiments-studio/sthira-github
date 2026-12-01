@@ -1,0 +1,1454 @@
+<meta charset="utf-8">
+<title>Sthira</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500&family=Noto+Serif+Devanagari:wght@400&display=swap">
+<style>
+/* One screen, no scroll on desktop: left = question, input, moods, energy. Right = dark panel with the verse and the animated posture.
+   Warm paper (cream/sand), ink, one antique gold; one light typeface; hairlines; no shadows. Below 1000px or 640px tall it stacks and scrolls. */
+:root {
+  --cream: #F9F0E1; --sand: #F4E7D1; --ink: #1E211E; --gold: #AA934B;
+  --gold-deep: color-mix(in srgb, #AA934B, black 20%);
+  --paper: var(--cream); --paper-2: var(--sand); --text: var(--ink); --deep: var(--ink);
+  --font: "Albert Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-deva: "Noto Serif Devanagari", "Nirmala UI", "Mangal", serif;
+  --osmo: cubic-bezier(.625, .05, 0, 1); --expo: cubic-bezier(.16, 1, .3, 1); --bar: cubic-bezier(.65, 0, 0, 1);
+  --text-main: clamp(0.875rem, calc(0.8375rem + 0.1875vw), 1.0625rem);
+  --text-small: clamp(0.78rem, calc(0.76rem + 0.0625vw), 0.84rem);
+  --site-margin: clamp(1rem, calc(0.8925rem + 0.9vw), 2rem);
+  --gap: clamp(0.75rem, 1.6vh, 1.25rem);
+  --r-s: .25rem; --r-m: .5rem; --r-l: .75rem;
+  --halo: color-mix(in srgb, #AA934B, transparent 82%);
+  --sky-a: #F7EFDC; --sky-b: #E3E8D0; --f1: #C9D3B8; --f2: #AEC09C; --f3: #82997A; --f4: #51704F; --f5: #2D4834; --ray: #FFF5D6; --mist: #F7F2E2; --mote: 205,164,72;
+  --mat: #C3D4C9; --top: #3E8F86; --legs: #1F4A47; --skin: #D39A72; --hair: #2B1D16;
+  --top-far: #2E6F68; --legs-far: #153836; --skin-far: #B47E5A;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --paper: #1E211E; --paper-2: #272B27; --text: #F9F0E1; --deep: #121412; color-scheme: dark;
+    --sky-a: #0C1512; --sky-b: #1A2A23; --f1: #223A30; --f2: #1B2F26; --f3: #14261E; --f4: #0E1B15; --f5: #08120D; --ray: #9FC8B2; --mist: #2B4237; --mote: 226,214,130; }
+}
+:root[data-theme="dark"] { --paper: #1E211E; --paper-2: #272B27; --text: #F9F0E1; --deep: #121412; color-scheme: dark;
+  --sky-a: #0C1512; --sky-b: #1A2A23; --f1: #223A30; --f2: #1B2F26; --f3: #14261E; --f4: #0E1B15; --f5: #08120D; --ray: #9FC8B2; --mist: #2B4237; --mote: 226,214,130; }
+
+.t-paper { --bg: var(--paper); --fg: var(--text); }
+.t-deep { --bg: var(--deep); --fg: var(--cream); }
+.t-paper, .t-deep { --line: color-mix(in srgb, var(--fg) 30%, transparent); --fg-2: color-mix(in srgb, var(--fg) 62%, transparent); background: var(--bg); color: var(--fg); }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { background: var(--paper); }
+body { background: transparent; color: var(--text); font-family: var(--font); font-weight: 400; font-size: var(--text-main); line-height: 1.4; -webkit-font-smoothing: antialiased; overflow-x: clip; text-wrap: pretty; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; }
+ul, ol { padding: 0; list-style: none; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+::selection { background: var(--text); color: var(--paper); }
+h1, h2, h3, h4 { font-weight: 400; text-wrap: balance; }
+.skip { position: fixed; top: .6rem; left: .6rem; z-index: 900; padding: .7em 1em; background: var(--gold-deep); color: var(--cream); border-radius: var(--r-s); translate: 0 -200%; }
+.skip:focus { translate: 0; }
+.eyebrow { font-size: var(--text-small); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); }
+
+/* ---------- Forest backdrop ---------- */
+.forest { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 62%, var(--f1) 100%); }
+.forest svg, .forest canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.forest .lyr { will-change: transform; }
+.forest .l1 { fill: var(--f1); } .forest .l2 { fill: var(--f2); } .forest .l3 { fill: var(--f3); } .forest .l4 { fill: var(--f4); } .forest .l5 { fill: var(--f5); }
+.forest .mist { fill: var(--mist); }
+.forest .ray { fill: url(#rayg); mix-blend-mode: soft-light; }
+@media (prefers-reduced-motion: no-preference) {
+  .forest .sw1 { animation: sway 17s ease-in-out infinite; } .forest .sw2 { animation: sway 13s ease-in-out infinite reverse; }
+  .forest .sw3 { animation: sway 11s ease-in-out infinite; } .forest .sw4 { animation: sway 9s ease-in-out infinite reverse; }
+  @keyframes sway { 0%, 100% { transform: translateX(-5px) skewX(-.25deg); } 50% { transform: translateX(5px) skewX(.25deg); } }
+  .forest .mist { animation: drift 46s ease-in-out infinite alternate; } .forest .mist:nth-of-type(2n) { animation-duration: 62s; animation-direction: alternate-reverse; }
+  @keyframes drift { from { transform: translateX(-90px); } to { transform: translateX(110px); } }
+  .forest .ray { animation: shimmer 9s ease-in-out infinite; } .forest .ray:nth-of-type(2n) { animation-duration: 13s; animation-delay: -4s; }
+  @keyframes shimmer { 0%, 100% { opacity: .35; } 50% { opacity: .95; } }
+}
+
+/* ---------- App frame ---------- */
+.app { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--site-margin); padding: 5rem var(--site-margin) var(--site-margin); }
+@media (min-width: 1000px) and (min-height: 600px) {
+  body { overflow: hidden; }
+  .app { height: 100svh; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); padding: clamp(3.6rem, 9vh, 4.6rem) var(--site-margin) var(--site-margin); }
+}
+.left { display: flex; flex-direction: column; justify-content: space-between; gap: var(--gap); min-height: 0; padding: clamp(1rem, 2.4vh, 1.75rem) clamp(1rem, 1.8vw, 1.75rem); }
+.left.t-paper { background: color-mix(in srgb, var(--paper) 62%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-radius: var(--r-l); }
+.right.t-deep { background: color-mix(in srgb, var(--deep) 86%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.hero { display: flex; flex-direction: column; gap: calc(var(--gap) * 1.2); container-type: inline-size; }
+.hero_title { font-weight: 300; display: flex; flex-direction: column; font-size: clamp(2.4rem, min(11.5cqw, 12vh), 6.8rem); line-height: 1.06; letter-spacing: -.025em; }
+.hero_title span:last-child { align-self: flex-end; }
+@media (max-width: 767px) { .hero_title { font-size: 12cqw; } .hero_title span:last-child { align-self: auto; } }
+.lede { font-size: var(--text-main); line-height: 1.35; color: var(--fg-2); max-width: 46ch; }
+.ask { display: flex; gap: .6rem; flex-wrap: wrap; }
+.field-control { flex: 1 1 220px; min-width: 0; padding: .9em 1.05em; background: var(--paper-2); border: 1px solid transparent; border-radius: var(--r-s); transition: background-color .2s, border-color .2s; }
+.field-control::placeholder { color: var(--fg-2); }
+@media (hover: hover) { .field-control:hover { background: color-mix(in srgb, var(--paper-2), var(--text) 5%); } }
+.field-control:focus-visible { border-color: var(--text); outline-offset: -2px; }
+.hint { min-height: 1.3em; margin-top: .45rem; font-size: var(--text-small); color: var(--fg-2); }
+.pickers { display: flex; flex-direction: column; gap: var(--gap); }
+.field { display: flex; flex-direction: column; gap: .55rem; }
+.chips, .seg { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip, .seg button { position: relative; isolation: isolate; overflow: hidden; padding: .62em .95em; line-height: 1; font-size: var(--text-small); border: 1px solid var(--line); border-radius: var(--r-s); transition: color .5s var(--expo), background-color .2s, border-color .2s; }
+.tile::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--gold); transform: translateY(var(--ty, -101%)); transition: transform .5s var(--expo); }
+.tile.snap::before { transition: none; }
+.tile.on::before { transform: none; }
+.tile.on { color: #fff; border-color: transparent; }
+.chip[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip[aria-pressed="true"].on, .seg button[aria-pressed="true"].on { color: #fff; }
+
+/* ---------- Buttons and letter-roll ---------- */
+.rt { display: inline-block; clip-path: inset(-.12em 0 -.22em); }
+.rt .w { display: inline-block; white-space: nowrap; }
+.rt .ch { display: inline-block; text-shadow: 0 1.1em var(--gold); transition: translate .3s var(--osmo), text-shadow .1s .15s ease; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-roll]:is(:hover, :focus-visible) .ch { text-shadow: 0 1.1em; translate: 0 -1.1em; transition: translate .5s calc(var(--char) * 24ms) var(--osmo), text-shadow .175s calc(var(--char) * 24ms + .25s) ease; }
+}
+@media (prefers-reduced-motion: reduce) { [data-roll]:is(:hover, :focus-visible) { color: var(--gold); } }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; padding: .95em 1.5em; line-height: 1; text-align: center; border: 1px solid transparent; border-radius: var(--r-s); transition: background-color .2s, color .2s, border-color .2s; }
+.btn.primary { background: var(--gold-deep); border-color: var(--gold-deep); color: var(--cream); }
+.btn.secondary { border-color: var(--line); color: var(--fg); }
+@media (hover: hover) { .btn.secondary:hover { background: var(--fg); border-color: var(--fg); color: var(--bg); } }
+.btn.link { padding: .35em 0; border-radius: 0; border-bottom: 1px solid var(--line); background: linear-gradient(var(--gold), var(--gold)) 100% 100% / 0 1px no-repeat; transition: background-size .4s ease; align-self: flex-start; font-size: var(--text-small); }
+@media (hover: hover) { .btn.link:hover { background-position: 0 100%; background-size: 100% 1px; } }
+.btn.sm { padding: .7em 1.05em; font-size: var(--text-small); }
+
+/* ---------- Dark reading panel ---------- */
+.right { border-radius: var(--r-l); padding: clamp(1rem, 2.4vh, 1.75rem) clamp(1rem, 1.8vw, 1.75rem); min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+#results { display: flex; flex-direction: column; gap: var(--gap); min-height: 0; flex: 1; }
+.result-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.summary { font-size: clamp(1.05rem, 1.35vw, 1.4rem); line-height: 1.2; }
+.summary span { color: var(--fg-2); }
+.result { display: flex; flex-direction: column; justify-content: space-between; gap: var(--gap); min-height: 0; flex: 1; }
+.verse { display: flex; flex-direction: column; gap: clamp(.45rem, 1.2vh, .9rem); }
+.deva { font-family: var(--font-deva); font-weight: 400; font-size: calc(clamp(1.25rem, min(2.1vw, 3.5vh), 2.1rem) * var(--vs, 1)); line-height: 1.5; text-wrap: balance; }
+.iast { color: var(--fg-2); overflow-wrap: anywhere; font-size: calc(var(--text-small) * var(--vs, 1)); line-height: 1.35; }
+.meaning { font-size: calc(clamp(1.05rem, min(1.5vw, 2.6vh), 1.5rem) * var(--vs, 1)); line-height: 1.28; max-width: 40ch; }
+.why { padding-top: clamp(.4rem, 1vh, .8rem); border-top: 1px solid var(--line); color: var(--fg-2); max-width: 60ch; font-size: calc(var(--text-small) * var(--vs, 1)); }
+.right.tight .iast { display: none; }
+.why strong { color: var(--fg); font-weight: 500; }
+
+.card-sand { background: var(--sand); color: var(--ink); --line: color-mix(in srgb, var(--ink) 30%, transparent); --fg: var(--ink); --bg: var(--sand); --fg-2: color-mix(in srgb, var(--ink) 62%, transparent);
+  border-radius: var(--r-m); padding: clamp(.7rem, 1.6vh, 1.1rem); display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(.8rem, 1.5vw, 1.4rem); min-width: 0; }
+@media (max-width: 620px) { .card-sand { grid-template-columns: minmax(0, 1fr); } }
+.pose-a, .pose-b { display: flex; flex-direction: column; gap: clamp(.4rem, 1vh, .7rem); min-width: 0; }
+.stage-wrap { position: relative; overflow: hidden; border-radius: var(--r-s); background: color-mix(in srgb, var(--sand), var(--ink) 6%); }
+.stage-wrap::before { content: ""; position: absolute; width: 62%; aspect-ratio: 1; border-radius: 50%; background: var(--halo); left: 19%; top: -6%; }
+#stage { display: block; width: 100%; height: auto; max-height: 26vh; position: relative; }
+#stage .mat { fill: var(--mat); }
+#stage .prop { fill: var(--mat); opacity: .8; }
+#stage .c-top { fill: var(--top); }
+#stage .c-legs { fill: var(--legs); }
+#stage .c-skin { fill: var(--skin); }
+#stage .c-hair { fill: var(--hair); }
+#stage .fl { fill: none; stroke: #4A2C20; stroke-width: 1.1; stroke-linecap: round; }
+#stage[data-view="side"] .far .c-top { fill: var(--top-far); }
+#stage[data-view="side"] .far .c-legs { fill: var(--legs-far); }
+#stage[data-view="side"] .far .c-skin { fill: var(--skin-far); }
+.pose-title { display: flex; flex-direction: column; gap: .15rem; }
+.pose-title h2 { font-size: clamp(1.1rem, 1.5vw, 1.5rem); line-height: 1.1; text-transform: uppercase; letter-spacing: -.01em; }
+.pose-title span { color: var(--fg-2); font-size: var(--text-small); }
+.caption-row { display: flex; align-items: center; gap: .6rem; justify-content: space-between; }
+.caption { flex: 1; min-height: 3.9em; font-size: var(--text-small); line-height: 1.3; }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 28px; height: 2px; background: var(--line); transition: background .4s; }
+.dots i.on { background: var(--gold-deep); }
+.steps { counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 1.8rem 1fr; gap: .4rem; padding-block: .5em; border-top: 1px solid var(--line); font-size: var(--text-small); line-height: 1.3; }
+.steps li::before { content: counter(s, decimal-leading-zero); color: var(--fg-2); }
+.note { font-size: var(--text-small); line-height: 1.3; color: var(--fg-2); }
+.note b { color: var(--fg); font-weight: 500; text-transform: uppercase; letter-spacing: .06em; }
+
+@media (max-height: 760px) and (min-width: 1000px) {
+  .right { padding-block: .8rem; }
+  .verse { gap: .35rem; }
+  .deva { font-size: calc(clamp(1.15rem, 3.2vh, 1.6rem) * var(--vs, 1)); line-height: 1.4; }
+  .meaning { font-size: calc(clamp(1rem, 2.4vh, 1.2rem) * var(--vs, 1)); }
+  .why { padding-top: .35rem; }
+  .card-sand { padding: .6rem; }
+  #stage { max-height: 21vh; }
+  .steps li { padding-block: .32em; }
+  .pose-a, .pose-b { gap: .3rem; }
+  .caption { min-height: 3.9em; }
+  .summary { font-size: 1rem; }
+  .btn.sm, .result-head .btn { padding: .6em .95em; }
+  .hero_title { font-size: clamp(2.2rem, min(10cqw, 10vh), 6rem); }
+  .lede { font-size: .84rem; line-height: 1.3; }
+  .field-control { padding-block: .72em; }
+  .chip, .seg button { padding-block: .5em; }
+  .hint { min-height: .9em; margin-top: .25rem; }
+  .hero { gap: .6rem; }
+  .hero .eyebrow { display: none; }
+  .left { gap: .6rem; }
+}
+@media (max-height: 640px) and (min-width: 1000px) { .lede { display: none; } }
+/* ---------- Floating pill nav (holds the notes) ---------- */
+.navigation { position: fixed; inset: 0; z-index: 500; pointer-events: none; }
+.nav-dim { position: absolute; inset: 0; background: var(--ink); opacity: 0; visibility: hidden; transition: all .7s cubic-bezier(.5, .5, 0, 1); }
+[data-nav="open"] .nav-dim { opacity: .25; visibility: visible; pointer-events: auto; }
+.cn { position: absolute; top: .75rem; left: 50%; width: 30rem; max-width: calc(100% - var(--site-margin) * 2); display: flex; flex-direction: column; border-radius: var(--r-m); overflow: hidden; transform: translateX(-50%); color: var(--text); }
+.cn-head, .cn-body { background: color-mix(in lab, var(--paper-2), var(--text) 4%); }
+.cn-head { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: .85rem .9rem .85rem 1.2rem; pointer-events: auto; }
+.nav-logo { font-size: 1rem; line-height: 1; letter-spacing: .02em; }
+.snd { margin-left: auto; margin-right: 1rem; display: inline-flex; align-items: center; gap: .5rem; font-size: var(--text-small); letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--text) 75%, transparent); }
+.snd:hover { color: var(--text); }
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: .95rem; }
+.eq i { width: 2px; height: 30%; background: currentColor; transform-origin: bottom; }
+.snd[aria-pressed="true"] .eq i { animation: eq 1.6s ease-in-out infinite; }
+.snd[aria-pressed="true"] .eq i:nth-child(2) { animation-delay: -.5s; animation-duration: 2.1s; } .snd[aria-pressed="true"] .eq i:nth-child(3) { animation-delay: -1s; animation-duration: 1.3s; }
+@keyframes eq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+.nav-note { font-size: var(--text-small); color: color-mix(in srgb, var(--text) 62%, transparent); margin-right: .9rem; letter-spacing: .06em; text-transform: uppercase; }
+.cn-toggle { position: relative; width: 1.5rem; height: 1.5rem; }
+.cn-toggle::before { content: ""; position: absolute; inset: -.75rem; }
+.bar { position: absolute; left: 0; width: 100%; height: 1.5px; background: currentColor; top: 50%; transform: translateY(-.25em) rotate(.001deg); transition: transform .6s var(--bar); }
+.bar + .bar { transform: translateY(.15em) rotate(.001deg); }
+@media (hover: hover) { .cn-toggle:hover .bar { transform: translateY(.25em) rotate(.001deg); } .cn-toggle:hover .bar + .bar { transform: translateY(-.15em) rotate(.001deg); } }
+[data-nav="open"] .bar { transform: translateY(0) rotate(45deg) !important; }
+[data-nav="open"] .bar + .bar { transform: translateY(0) rotate(-45deg) !important; }
+.cn-body { display: grid; grid-template-rows: 0fr; overflow: hidden; transition: grid-template-rows .6s var(--osmo); pointer-events: auto; }
+[data-nav="open"] .cn-body { grid-template-rows: 1fr; }
+.cn-inner { min-height: 0; overflow: hidden; }
+.cn-notes { display: grid; gap: .7rem; padding: .4rem 1.2rem 1.2rem; font-size: var(--text-small); line-height: 1.4; color: color-mix(in srgb, var(--text) 75%, transparent); }
+.cn-item { opacity: 0; transform: translateY(1.5em); transition: all .6s var(--osmo); }
+[data-nav="open"] .cn-item { opacity: 1; transform: none; }
+
+/* ---------- Reveal ---------- */
+.rv .w { display: inline-block; white-space: nowrap; clip-path: inset(-.35em -.15em -.1em); }
+.rv .ch { display: inline-block; opacity: 0; transform: translateY(1.5em); color: var(--gold); }
+.rv.is-in .ch { animation: chup 1.1s var(--osmo) both; animation-delay: calc(var(--char) * 40ms + var(--d, 0ms)); }
+@keyframes chup { from { opacity: 0; transform: translateY(1.5em); color: var(--gold); } to { opacity: 1; transform: none; color: var(--fg); } }
+.js .rise { opacity: 0; transform: translateY(1.5rem); }
+.js .rise.is-in { opacity: 1; transform: none; transition: opacity 1.2s ease-out, transform 1.2s cubic-bezier(.215, .61, .355, 1); transition-delay: var(--d, 0ms); }
+@media (prefers-reduced-motion: no-preference) {
+  .enter { animation: rise .7s var(--osmo) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+</style>
+
+<div class="forest" aria-hidden="true">
+  <svg id="forest" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="rayg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ray);stop-opacity:.9"/><stop offset="1" style="stop-color:var(--ray);stop-opacity:0"/></linearGradient>
+      <filter id="b2" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.2"/></filter>
+      <filter id="b1" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.1"/></filter>
+      <filter id="b40" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="34"/></filter>
+    </defs>
+    <g id="rays"></g><g id="trees"></g>
+  </svg>
+  <canvas id="motes"></canvas>
+</div>
+<a class="skip" href="#feeling" id="skip">Skip to the question</a>
+
+<div class="navigation" id="nav" data-nav="closed">
+  <div class="nav-dim" id="nav-dim"></div>
+  <nav class="cn" aria-label="Notes">
+    <div class="cn-head">
+      <span class="nav-logo" data-roll>Sthira</span>
+      <button type="button" class="snd" id="snd" aria-pressed="false" aria-label="Meditative sound"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="snd-t">Sound</span></button>
+      <span class="nav-note">Notes</span>
+      <button type="button" class="cn-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-body" aria-label="Open notes"><span class="bar"></span><span class="bar"></span></button>
+    </div>
+    <div class="cn-body" id="nav-body">
+      <div class="cn-inner">
+        <div class="cn-notes">
+          <p class="cn-item">Sthira-sukham āsanam, Yoga Sūtra 2.46: let the posture be steady, and at ease.</p>
+          <p class="cn-item" id="count"></p>
+          <p class="cn-item">English lines are short paraphrases written for reflection, not scholarly translations. Sanskrit is given in Devanāgarī and a simple IAST transliteration. Sanskrit texts should be checked by a teacher before wider sharing.</p>
+          <p class="cn-item">This is general wellbeing guidance, not medical advice. Move gently and ease off if anything hurts.</p>
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<main class="app">
+  <section class="left t-paper" aria-labelledby="q">
+    <div class="hero">
+      <p class="eyebrow rise" style="--d:900ms">Sthira-sukham āsanam · Yoga Sūtra 2.46</p>
+      <h1 class="hero_title" id="q" aria-label="How are you arriving today?"><span data-reveal>How are you</span><span data-reveal style="--d:350ms">arriving today?</span></h1>
+    </div>
+    <div class="rise" style="--d:1000ms">
+      <p class="lede">Say it in a sentence, or choose up to two moods and your body's energy. They can disagree: tired but excited, sad but energetic. You get one verse and one posture, and a fresh verse and posture each time you ask.</p>
+      <form class="ask" id="ask" autocomplete="off" style="margin-top: var(--gap)">
+        <input id="feeling" class="field-control" type="text" maxlength="200" placeholder="For example: I'm exhausted but my mind is buzzing with excitement" aria-label="Describe how you feel">
+        <button class="btn primary" type="submit" data-roll>Find my verse</button>
+      </form>
+      <p class="hint" id="hint" aria-live="polite"></p>
+    </div>
+    <div class="pickers rise" style="--d:1100ms">
+      <div class="field">
+        <p class="eyebrow" id="mood-label">How are you feeling? Choose up to two.</p>
+        <ul class="chips" id="chips" aria-labelledby="mood-label"></ul>
+      </div>
+      <div class="field">
+        <p class="eyebrow" id="energy-label">How is your body's energy?</p>
+        <div class="seg" id="seg" role="group" aria-labelledby="energy-label">
+          <button type="button" class="tile" data-e="low" aria-pressed="false">Low</button>
+          <button type="button" class="tile" data-e="steady" aria-pressed="false">Steady</button>
+          <button type="button" class="tile" data-e="high" aria-pressed="false">High</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="right t-deep" id="reading" aria-label="Your verse and posture">
+    <div id="results" aria-live="polite"></div>
+  </section>
+</main>
+
+<script>
+/* ---------- Figure model: angle-based so limb lengths never stretch ---------- */
+var R = Math.PI / 180;
+var G = 206; // ground line in the 400x250 stage
+var LEN = { t: 27, n: 22, u: 30, f: 28, th: 48, sh: 46, ft: 14 };
+var RAD = { hip: 9, mid: 9, neck: 7, head: 11.6, bun: 5 };
+var KEYS = ['t1','t2','hd','a1u','a1f','a2u','a2f','l1t','l1s','l1f','l2t','l2s','l2f','sw','hw'];
+var BASE = { t1: 90, t2: 90, hd: 90, a1u: -90, a1f: -90, a2u: -90, a2f: -90, l1t: -90, l1s: -90, l1f: 0, l2t: -90, l2s: -90, l2f: 0, sw: 0, hw: 0 };
+function F(o) { return Object.assign({}, BASE, o); }
+function vec(a, l) { return [Math.cos(a * R) * l, -Math.sin(a * R) * l]; }
+function add(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
+
+function fk(p, sc) {
+  var P = {};
+  P.hip = [0, 0];
+  P.mid = add(P.hip, vec(p.t1, LEN.t));
+  P.neck = add(P.mid, vec(p.t2, LEN.t));
+  P.head = add(P.neck, vec(p.hd, LEN.n));
+  var so = vec(p.t2 - 90, p.sw);
+  P.s1 = add(P.neck, so);
+  P.s2 = [P.neck[0] - so[0], P.neck[1] - so[1]];
+  P.e1 = add(P.s1, vec(p.a1u, LEN.u)); P.h1 = add(P.e1, vec(p.a1f, LEN.f));
+  P.e2 = add(P.s2, vec(p.a2u, LEN.u)); P.h2 = add(P.e2, vec(p.a2f, LEN.f));
+  P.q1 = [p.hw, 0]; P.q2 = [-p.hw, 0];
+  P.k1 = add(P.q1, vec(p.l1t, LEN.th)); P.an1 = add(P.k1, vec(p.l1s, LEN.sh)); P.to1 = add(P.an1, vec(p.l1f, LEN.ft));
+  P.k2 = add(P.q2, vec(p.l2t, LEN.th)); P.an2 = add(P.k2, vec(p.l2s, LEN.sh)); P.to2 = add(P.an2, vec(p.l2f, LEN.ft));
+  P.bun = add(P.head, vec(p.hd + (p.sw > 1 ? 0 : 45), 13));
+  if (sc && sc !== 1) for (var k in P) P[k] = [P[k][0] * sc, P[k][1] * sc];
+  return P;
+}
+
+/* ---------- Postures. Angles: 0 = right, 90 = up, 180 = left, -90 = down. e = body energy it suits, m = moods it helps. ---------- */
+var FRONT = F({ sw: 14, hw: 7, a1u: -80, a1f: -80, a2u: 260, a2f: 260, l1t: -88, l1s: -88, l1f: 0, l2t: 268, l2s: 268, l2f: 180 });
+function FR(o) { return Object.assign({}, FRONT, o); }
+var LYING = { t1: 180, t2: 180, hd: 168, a1u: 0, a1f: 0, a2u: 0, a2f: 0, l1t: 0, l1s: 0, l1f: 90, l2t: 0, l2s: 0, l2f: 90 };
+var PRONE = { t1: 0, t2: 0, hd: 12, a1u: 180, a1f: 180, a2u: 180, a2f: 180, l1t: 180, l1s: 180, l1f: 180, l2t: 180, l2s: 180, l2f: 180 };
+var KNEEL = { l1t: -90, l1s: 180, l1f: 180, l2t: -90, l2s: 180, l2f: 180 };
+var TABLE = Object.assign({ t1: 12, t2: 12, hd: -5 }, KNEEL);
+var SEATED = { t1: 90, t2: 90, hd: 90, a1u: -95, a1f: -95, a2u: -95, a2f: -95, l1t: 0, l1s: 0, l1f: 90, l2t: 0, l2s: 0, l2f: 90 };
+var SIT = { l1t: -5, l1s: 183, l1f: 180, l2t: 185, l2s: -3, l2f: 0 };
+
+var POSES = {
+  balasana: {
+    name: 'Bālāsana', en: "Child's Pose", anchor: 'k1', sc: 1.4, e: ['low', 'mid'],
+    m: ['anxious', 'overwhelmed', 'tired', 'sad', 'grieving', 'peaceful'],
+    frames: [
+      { p: F(KNEEL), cap: 'Kneel with your knees hip-width apart.' },
+      { p: F({ t1: -10, t2: 0, hd: -10, a1u: -15, a1f: -15, a2u: -18, a2f: -18, l1t: -25, l1s: 180, l1f: 180, l2t: -27, l2s: 180, l2f: 180 }), cap: 'Sit back and fold forward. Rest your forehead on the mat.' }
+    ],
+    steps: ['Kneel on the mat, knees hip-width apart, and sit back toward your heels.', 'Fold forward and rest your forehead on the mat, arms long ahead of you.', 'Breathe into the back of your ribs. Stay for 1 to 3 minutes.'],
+    note: 'Place a folded blanket between hips and heels if sitting back is uncomfortable. Go gently with knee pain.'
+  },
+  uttanasana: {
+    name: 'Uttānāsana', en: 'Standing Forward Fold', sc: 1.05, e: ['low', 'mid'],
+    m: ['angry', 'anxious', 'frustrated', 'overwhelmed', 'restless'],
+    frames: [
+      { p: F({}), cap: 'Stand tall, feet hip-width apart.' },
+      { p: F({ t1: -100, t2: -90, hd: -92, a1u: -92, a1f: 0, a2u: -90, a2f: -8, l1t: -60, l1s: -76, l2t: -63, l2s: -80 }), cap: 'Exhale and fold forward. Let the head and arms hang heavy.' }
+    ],
+    steps: ['Stand with feet hip-width apart and soften your knees.', 'Hinge from the hips and fold forward. Hold opposite elbows and let the head hang.', 'Sway gently and breathe out slowly for 5 to 10 breaths. Roll up slowly.'],
+    note: 'Keep the knees bent if your hamstrings or lower back feel strained.'
+  },
+  setu: {
+    name: 'Setu Bandhāsana', en: 'Bridge Pose', anchor: 'an1', sc: 1.3, e: ['mid', 'high'],
+    m: ['sad', 'doubting', 'unmotivated', 'anxious', 'grieving'],
+    frames: [
+      { p: F({ t1: 180, t2: 180, hd: 168, a1u: 0, a1f: 0, a2u: 0, a2f: 0, l1t: 62, l1s: -67, l1f: 0, l2t: 58, l2s: -62, l2f: 0 }), cap: 'Lie on your back, knees bent, feet flat on the mat.' },
+      { p: F({ t1: 225, t2: 215, hd: 168, a1u: 0, a1f: 0, a2u: 0, a2f: 0, l1t: 8, l1s: -64, l1f: 0, l2t: 12, l2s: -76, l2f: 0 }), cap: 'Press into your feet and lift your hips. Open the chest.' }
+    ],
+    steps: ['Lie on your back, knees bent, feet flat and hip-width apart.', 'Press into your feet and lift your hips. Keep your neck relaxed.', 'Breathe for 5 to 8 breaths, then lower down one vertebra at a time.'],
+    note: 'Keep your head still while the hips are lifted.'
+  },
+  catcow: {
+    name: 'Mārjāryāsana · Bitilāsana', en: 'Cat–Cow', seq: [0, 1, 2], sc: 1.25, e: ['mid'],
+    m: ['restless', 'scattered', 'anxious', 'frustrated', 'unmotivated', 'peaceful'],
+    frames: [
+      { p: F(Object.assign({ t1: 12, t2: 12, hd: -5, a1u: -90, a1f: -90, a2u: -90, a2f: -90 }, KNEEL)), cap: 'Hands under shoulders, knees under hips.' },
+      { p: F(Object.assign({ t1: -12, t2: 35, hd: 55, a1u: -90, a1f: -90, a2u: -90, a2f: -90 }, KNEEL)), cap: 'Inhale: drop the belly, lift the chest and tailbone.' },
+      { p: F(Object.assign({ t1: 28, t2: -6, hd: -60, a1u: -90, a1f: -90, a2u: -90, a2f: -90 }, KNEEL)), cap: 'Exhale: round the spine and let the head drop.' }
+    ],
+    steps: ['Come to hands and knees, wrists under shoulders, knees under hips.', 'Inhale: drop the belly, lift the chest and tailbone.', 'Exhale: round the spine and tuck the chin. Repeat 8 to 10 rounds, one breath per movement.'],
+    note: 'Pad the knees with a folded blanket if they feel tender.'
+  },
+  viparita: {
+    name: 'Viparīta Karaṇī', en: 'Legs Up the Wall', prop: 'wall', sc: 1.1, e: ['low'],
+    m: ['tired', 'anxious', 'overwhelmed', 'restless', 'grieving'],
+    frames: [
+      { p: F(LYING), cap: 'Lie on your back beside a wall.' },
+      { p: F(Object.assign({}, LYING, { l1t: 88, l1s: 92, l1f: 182, l2t: 86, l2s: 90, l2f: 180 })), cap: 'Swing your legs up the wall. Let them be heavy.' }
+    ],
+    steps: ['Sit sideways beside a wall, then swing your legs up as you lie back.', 'Rest your arms by your sides, palms up. Let the legs be heavy.', 'Stay for 5 to 10 minutes, breathing slowly. Bend the knees and roll to one side to come out.'],
+    note: 'A folded blanket under the hips is optional. Skip this one if you have been advised to avoid inversions.'
+  },
+  savasana: {
+    name: 'Śavāsana', en: 'Corpse Pose', seq: [0, 1], sc: 1.35, e: ['low'],
+    m: ['overwhelmed', 'tired', 'anxious', 'grieving', 'peaceful', 'restless'],
+    frames: [
+      { p: F({ t1: 180, t2: 180, hd: 168, a1u: 0, a1f: 0, a2u: -4, a2f: -4, l1t: 0, l1s: 0, l1f: 70, l2t: 0, l2s: 0, l2f: 76 }), cap: 'Exhale: the belly softens and sinks.' },
+      { p: F({ t1: 166, t2: 194, hd: 168, a1u: 0, a1f: 0, a2u: -4, a2f: -4, l1t: 0, l1s: 0, l1f: 70, l2t: 0, l2s: 0, l2f: 76 }), cap: 'Inhale: let the breath lift the belly on its own.' }
+    ],
+    steps: ['Lie on your back, legs relaxed, arms a little away from the body, palms up.', 'Close your eyes and let the whole body become heavy.', 'Breathe naturally and stay for 5 to 10 minutes.'],
+    note: 'Cover yourself with a blanket to stay warm.'
+  },
+  bhujanga: {
+    name: 'Bhujaṅgāsana', en: 'Cobra Pose', sc: 1.35, e: ['mid', 'high'],
+    m: ['sad', 'lonely', 'doubting', 'unmotivated', 'tired'],
+    frames: [
+      { p: F({ t1: 0, t2: 0, hd: 12, a1u: 150, a1f: -32, a2u: 154, a2f: -34, l1t: 180, l1s: 180, l1f: 180, l2t: 180, l2s: 180, l2f: 180 }), cap: 'Lie on your belly, hands beneath your shoulders.' },
+      { p: F({ t1: 35, t2: 60, hd: 65, a1u: 245, a1f: -25, a2u: 248, a2f: -27, l1t: 180, l1s: 180, l1f: 180, l2t: 180, l2s: 180, l2f: 180 }), cap: 'Press into your hands and lift the chest. Hips stay down.' }
+    ],
+    steps: ['Lie on your belly, hands under the shoulders, elbows tucked in.', 'Press into the hands and lift the chest, keeping the hips on the mat.', 'Keep the shoulders soft and the neck long. Hold 3 to 5 breaths, then lower slowly.'],
+    note: 'Lift only as far as feels easy on your lower back.'
+  },
+  urdhva: {
+    name: 'Ūrdhva Hastāsana', en: 'Upward Salute', front: true, e: ['mid', 'high'],
+    m: ['joyful', 'excited', 'grateful', 'unmotivated', 'doubting'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall. Feet together, shoulders soft.' },
+      { p: FR({ a1u: 104, a1f: 104, a2u: 76, a2f: 76 }), cap: 'Inhale and sweep the arms overhead, palms together.' }
+    ],
+    steps: ['Stand with feet together, weight even, shoulders relaxed.', 'Inhale and sweep the arms up and overhead, palms together.', 'Look up gently and feel the whole body lengthen. Hold for 5 breaths.'],
+    note: 'If your shoulders feel tight, keep the arms shoulder-width apart.'
+  },
+  virabhadra: {
+    name: 'Vīrabhadrāsana II', en: 'Warrior II', front: true, e: ['high', 'mid'],
+    m: ['doubting', 'angry', 'frustrated', 'excited', 'unmotivated', 'lonely'],
+    frames: [
+      { p: FR({}), cap: 'Begin standing tall.' },
+      { p: FR({ a1u: 0, a1f: 0, a2u: 180, a2f: 180, l1t: -15, l1s: -90, l2t: 218, l2s: 218 }), cap: 'Step wide, bend the front knee, arms long at shoulder height.' }
+    ],
+    steps: ['Step your feet wide apart. Turn the right foot out and bend the right knee over the ankle.', 'Extend the arms to the sides at shoulder height and gaze over the front hand.', 'Ground through both feet. Hold 5 breaths, then switch sides.'],
+    note: 'Shorten the stance if the front knee drifts past the ankle.'
+  },
+  vriksha: {
+    name: 'Vṛkṣāsana', en: 'Tree Pose', front: true, e: ['mid'],
+    m: ['scattered', 'restless', 'anxious', 'doubting', 'peaceful'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall and shift your weight onto the left foot.' },
+      { p: FR({ a1u: -60, a1f: 148, a2u: 240, a2f: 32, l1t: -35, l1s: -175, l1f: -100, l2t: 270, l2s: 270 }), cap: 'Place the foot on the inner thigh and bring the hands to the chest.' }
+    ],
+    steps: ['Stand tall and shift your weight onto your left foot.', 'Place the right foot on the inner calf or thigh, never on the knee.', 'Bring the hands to the chest and fix your gaze on one point. Hold 5 to 8 breaths, then switch.'],
+    note: 'Keep a hand near a wall until your balance feels steady.'
+  },
+  tadasana: {
+    name: 'Tāḍāsana · Añjali Mudrā', en: 'Mountain Pose, Prayer Hands', front: true, e: ['low', 'mid'],
+    m: ['grateful', 'peaceful', 'scattered', 'joyful', 'anxious'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall. Feet together, weight even.' },
+      { p: FR({ a1u: -60, a1f: 148, a2u: 240, a2f: 32 }), cap: 'Bring your palms together at the heart.' }
+    ],
+    steps: ['Stand with feet together, weight even and the crown of the head lifting.', 'Inhale to lengthen. Exhale and bring the palms together at your heart.', 'Close your eyes and breathe for 5 to 10 breaths.'],
+    note: 'Soften your knees if you feel locked or unsteady.'
+  },
+  utkatasana: {
+    name: 'Utkaṭāsana', en: 'Chair Pose', anchor: 'an1', e: ['high'],
+    m: ['unmotivated', 'frustrated', 'angry', 'excited', 'doubting'],
+    frames: [
+      { p: F({}), cap: 'Stand with feet together.' },
+      { p: F({ t1: 65, t2: 70, hd: 72, a1u: 70, a1f: 70, a2u: 72, a2f: 72, l1t: -30, l1s: -100, l2t: -32, l2s: -98 }), cap: 'Sit back as if into a chair, arms reaching up.' }
+    ],
+    steps: ['Stand with feet together or hip-width apart.', 'Bend the knees and sit the hips back as if lowering into a chair.', 'Reach the arms up beside the ears and breathe for 5 breaths.'],
+    note: 'Keep the knees over the ankles. Come up if your thighs or knees complain.'
+  },
+  downdog: {
+    name: 'Adho Mukha Śvānāsana', en: 'Downward-Facing Dog', anchor: 'h1', e: ['mid', 'high'],
+    m: ['unmotivated', 'frustrated', 'restless', 'angry', 'sad', 'tired'],
+    frames: [
+      { p: F(TABLE), cap: 'Begin on hands and knees.' },
+      { p: F({ t1: -52, t2: -52, hd: -62, a1u: -52, a1f: -52, a2u: -52, a2f: -52, l1t: -110, l1s: 250, l1f: 360, l2t: -110, l2s: 250, l2f: 360 }), cap: 'Lift the hips up and back. Press the floor away.' }
+    ],
+    steps: ['Start on hands and knees, hands slightly ahead of the shoulders.', 'Tuck the toes and lift the hips up and back, forming an upside-down V.', 'Keep the knees soft, press the hands down and breathe for 5 breaths.'],
+    note: 'Bend the knees as much as you like. Rest in child\'s pose whenever you need.'
+  },
+  plank: {
+    name: 'Phalakāsana', en: 'Plank Pose', anchor: 'h1', e: ['high'],
+    m: ['doubting', 'unmotivated', 'angry', 'excited', 'frustrated'],
+    frames: [
+      { p: F(TABLE), cap: 'Begin on hands and knees.' },
+      { p: F({ t1: 20, t2: 20, hd: 5, a1u: -90, a1f: -90, a2u: -90, a2f: -90, l1t: -160, l1s: 200, l1f: 325, l2t: -160, l2s: 200, l2f: 325 }), cap: 'Step the feet back. One long line from head to heels.' }
+    ],
+    steps: ['Start on hands and knees, hands under the shoulders.', 'Step the feet back and straighten the legs into one long line.', 'Draw the belly in, press the floor away and breathe for 5 breaths.'],
+    note: 'Drop the knees to the mat any time to make it easier.'
+  },
+  vira1: {
+    name: 'Vīrabhadrāsana I', en: 'Warrior I', anchor: 'an1', e: ['high'],
+    m: ['doubting', 'excited', 'unmotivated', 'joyful', 'angry'],
+    frames: [
+      { p: F({}), cap: 'Stand tall.' },
+      { p: F({ a1u: 90, a1f: 90, a2u: 92, a2f: 92, hd: 100, l1t: -10, l1s: -90, l2t: -145, l2s: -145 }), cap: 'Step back, bend the front knee and reach the arms up.' }
+    ],
+    steps: ['Step one foot back about a leg-length apart, back foot angled out.', 'Bend the front knee over the ankle and lift the arms overhead.', 'Press through the back heel and hold for 5 breaths. Switch sides.'],
+    note: 'Shorten the stance if the front knee or lower back feels strained.'
+  },
+  anjaneyasana: {
+    name: 'Añjaneyāsana', en: 'Low Lunge', anchor: 'an1', e: ['mid', 'high'],
+    m: ['sad', 'unmotivated', 'tired', 'restless', 'frustrated'],
+    frames: [
+      { p: F({}), cap: 'Stand tall.' },
+      { p: F({ t1: 95, t2: 100, hd: 105, a1u: 100, a1f: 100, a2u: 98, a2f: 98, l1t: 0, l1s: -90, l2t: -107, l2s: -180, l2f: -180 }), cap: 'Step back, lower the back knee and lift the arms.' }
+    ],
+    steps: ['From hands and knees, step one foot forward between the hands.', 'Lower the back knee, lift the torso and reach the arms up.', 'Sink the hips forward gently and breathe for 5 breaths. Switch sides.'],
+    note: 'Pad the back knee with a folded blanket.'
+  },
+  trikonasana: {
+    name: 'Trikoṇāsana', en: 'Triangle Pose', front: true, e: ['mid', 'high'],
+    m: ['frustrated', 'doubting', 'scattered', 'restless', 'excited'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall.' },
+      { p: FR({ t1: 30, t2: 30, hd: 42, a1u: -90, a1f: -90, a2u: 90, a2f: 90, l1t: -58, l1s: -58, l2t: 238, l2s: 238 }), cap: 'Step wide, reach to the side and open one arm to the sky.' }
+    ],
+    steps: ['Step your feet wide, turn the right foot out and extend the arms to the sides.', 'Reach over the right leg, then lower the right hand to the shin and lift the left arm.', 'Open the chest, breathe for 5 breaths and switch sides.'],
+    note: 'Rest the lower hand on a block or the shin, not the knee.'
+  },
+  paschimottanasana: {
+    name: 'Paścimottānāsana', en: 'Seated Forward Fold', e: ['low'],
+    m: ['anxious', 'angry', 'overwhelmed', 'restless', 'scattered'],
+    frames: [
+      { p: F(SEATED), cap: 'Sit tall with your legs stretched forward.' },
+      { p: F(Object.assign({}, SEATED, { t1: 40, t2: 10, hd: -10, a1u: -13, a1f: -13, a2u: -15, a2f: -15 })), cap: 'Hinge forward from the hips and reach toward your feet.' }
+    ],
+    steps: ['Sit with the legs straight ahead and the spine tall.', 'Inhale to lengthen, then fold forward from the hips.', 'Rest the hands on the legs or feet. Breathe slowly for 5 to 10 breaths.'],
+    note: 'Sit on a folded blanket and bend the knees if your back rounds a lot.'
+  },
+  navasana: {
+    name: 'Nāvāsana', en: 'Boat Pose', e: ['high'],
+    m: ['doubting', 'unmotivated', 'excited', 'angry', 'frustrated'],
+    frames: [
+      { p: F(SEATED), cap: 'Sit tall with the legs stretched forward.' },
+      { p: F({ t1: 120, t2: 120, hd: 115, a1u: 0, a1f: 0, a2u: 3, a2f: 3, l1t: 45, l1s: 45, l1f: 45, l2t: 45, l2s: 45, l2f: 45 }), cap: 'Lean back and lift the legs. Arms parallel to the floor.' }
+    ],
+    steps: ['Sit with knees bent and feet on the floor.', 'Lean back slightly and lift the feet, then straighten the legs if you can.', 'Reach the arms forward, keep the chest lifted and hold for 3 to 5 breaths.'],
+    note: 'Keep the knees bent and the hands behind the thighs if your back rounds.'
+  },
+  sukhasana: {
+    name: 'Sukhāsana', en: 'Easy Seat', front: true, e: ['low', 'mid'],
+    m: ['peaceful', 'grateful', 'scattered', 'anxious', 'lonely'],
+    frames: [
+      { p: FR(Object.assign({ a1u: -60, a1f: -44, a2u: 240, a2f: 224 }, SIT)), cap: 'Sit cross-legged, spine tall, hands on the knees.' },
+      { p: FR(Object.assign({ a1u: -60, a1f: 148, a2u: 240, a2f: 32 }, SIT)), cap: 'Bring the palms together at your heart and breathe.' }
+    ],
+    steps: ['Sit cross-legged on a folded blanket so the hips sit above the knees.', 'Lengthen the spine and rest your hands on your knees.', 'Close your eyes and follow the breath for 2 to 5 minutes.'],
+    note: 'Sit higher on cushions if your knees rise above your hips.'
+  },
+  vajrasana: {
+    name: 'Vajrāsana', en: 'Thunderbolt Pose', anchor: 'k1', sc: 1.2, e: ['low', 'mid'],
+    m: ['peaceful', 'grateful', 'scattered', 'anxious', 'sad'],
+    frames: [
+      { p: F(KNEEL), cap: 'Kneel on the mat.' },
+      { p: F({ t1: 90, t2: 90, hd: 90, a1u: -78, a1f: -78, a2u: -80, a2f: -80, l1t: -25, l1s: 180, l1f: 180, l2t: -27, l2s: 180, l2f: 180 }), cap: 'Sit back on your heels with the spine tall.' }
+    ],
+    steps: ['Kneel with the knees together and the tops of the feet on the mat.', 'Sit back on the heels and rest the hands on the thighs.', 'Lengthen the spine and breathe slowly for 2 to 5 minutes.'],
+    note: 'Place a cushion between hips and heels if the knees or ankles feel tight.'
+  },
+  ustrasana: {
+    name: 'Uṣṭrāsana', en: 'Camel Pose', anchor: 'k1', sc: 1.15, e: ['high'],
+    m: ['sad', 'lonely', 'doubting', 'unmotivated', 'joyful'],
+    frames: [
+      { p: F(KNEEL), cap: 'Kneel tall.' },
+      { p: F(Object.assign({ t1: 100, t2: 125, hd: 135, a1u: -120, a1f: -33, a2u: -122, a2f: -35 }, KNEEL)), cap: 'Hands to the lower back. Lift the chest and arch gently.' }
+    ],
+    steps: ['Kneel with the knees hip-width apart and the hands on the lower back.', 'Press the hips forward and lift the chest as you arch back.', 'Keep the neck long and breathe for 3 to 5 breaths. Come up slowly.'],
+    note: 'Keep the hands on the lower back. Go only as far as feels comfortable.'
+  },
+  salabhasana: {
+    name: 'Śalabhāsana', en: 'Locust Pose', sc: 1.35, e: ['mid', 'high'],
+    m: ['unmotivated', 'doubting', 'tired', 'sad', 'frustrated'],
+    frames: [
+      { p: F(PRONE), cap: 'Lie on your belly, arms along the body.' },
+      { p: F({ t1: 15, t2: 30, hd: 40, a1u: 170, a1f: 170, a2u: 172, a2f: 172, l1t: 162, l1s: 162, l1f: 162, l2t: 164, l2s: 164, l2f: 164 }), cap: 'Lift the chest, arms and legs off the mat.' }
+    ],
+    steps: ['Lie on your belly with the arms along the body, palms up.', 'Inhale and lift the head, chest, arms and legs together.', 'Hold for 3 to 5 breaths, then lower slowly and rest.'],
+    note: 'Lift only as high as feels comfortable on the lower back.'
+  },
+  apanasana: {
+    name: 'Apānāsana', en: 'Knees to Chest', sc: 1.3, e: ['low'],
+    m: ['anxious', 'tired', 'sad', 'overwhelmed', 'grieving', 'restless'],
+    frames: [
+      { p: F(LYING), cap: 'Lie on your back.' },
+      { p: F(Object.assign({}, LYING, { a1u: 27, a1f: 27, a2u: 30, a2f: 30, l1t: 110, l1s: -60, l1f: 30, l2t: 112, l2s: -62, l2f: 28 })), cap: 'Draw both knees toward the chest and hold them.' }
+    ],
+    steps: ['Lie on your back with the legs extended.', 'Draw both knees toward the chest and hold the shins.', 'Rock gently side to side and breathe slowly for 5 to 10 breaths.'],
+    note: 'Keep the head down and the neck relaxed.'
+  },
+  malasana: {
+    name: 'Mālāsana', en: 'Garland Pose', anchor: 'an1', e: ['mid'],
+    m: ['anxious', 'restless', 'grieving', 'grateful', 'unmotivated'],
+    frames: [
+      { p: F({}), cap: 'Stand with feet wider than the hips.' },
+      { p: F({ t1: 80, t2: 80, hd: 85, a1u: -60, a1f: 70, a2u: -62, a2f: 72, l1t: 35, l1s: -110, l1f: 0, l2t: 37, l2s: -112, l2f: 0 }), cap: 'Lower into a deep squat with the palms together.' }
+    ],
+    steps: ['Stand with the feet wider than the hips and the toes turned slightly out.', 'Lower into a squat and bring the palms together at the chest.', 'Press the elbows gently against the knees and breathe for 5 breaths.'],
+    note: 'Place a folded blanket under the heels or hips if they lift.'
+  },
+  sphinx: {
+    name: 'Salamba Bhujaṅgāsana', en: 'Sphinx Pose', sc: 1.35, e: ['low', 'mid'],
+    m: ['sad', 'lonely', 'grieving', 'tired', 'peaceful'],
+    frames: [
+      { p: F({ t1: 0, t2: 0, hd: 12, a1u: 180, a1f: 0, a2u: 182, a2f: 0, l1t: 180, l1s: 180, l1f: 180, l2t: 180, l2s: 180, l2f: 180 }), cap: 'Lie on your belly, forearms on the mat.' },
+      { p: F({ t1: 30, t2: 45, hd: 60, a1u: 270, a1f: 0, a2u: 268, a2f: 0, l1t: 180, l1s: 180, l1f: 180, l2t: 180, l2s: 180, l2f: 180 }), cap: 'Press the forearms down and lift the chest gently.' }
+    ],
+    steps: ['Lie on your belly with the elbows under the shoulders and forearms on the mat.', 'Press the forearms down and lift the chest, keeping the hips grounded.', 'Breathe into the heart for 5 to 10 breaths.'],
+    note: 'Keep the lift small if you feel any pinch in the lower back.'
+  },
+  ardhauttan: {
+    name: 'Ardha Uttānāsana', en: 'Half Forward Fold', sc: 1.05, e: ['mid'],
+    m: ['scattered', 'unmotivated', 'restless', 'frustrated'],
+    frames: [
+      { p: F({}), cap: 'Stand tall.' },
+      { p: F({ t1: 0, t2: 0, hd: 5, a1u: -90, a1f: -90, a2u: -92, a2f: -92 }), cap: 'Lengthen forward until the back is flat.' }
+    ],
+    steps: ['Stand with the feet hip-width apart.', 'Hinge forward from the hips and lengthen the spine until the back is flat.', 'Rest the fingertips on the shins or blocks. Breathe for 3 to 5 breaths.'],
+    note: 'Bend the knees as much as you need to keep the spine long.'
+  },
+  urdhvamukha: {
+    name: 'Ūrdhva Mukha Śvānāsana', en: 'Upward-Facing Dog', sc: 1.2, e: ['high'],
+    m: ['sad', 'lonely', 'doubting', 'unmotivated', 'excited', 'joyful'],
+    frames: [
+      { p: F({ t1: 0, t2: 0, hd: 12, a1u: 150, a1f: -32, a2u: 154, a2f: -34, l1t: 180, l1s: 180, l1f: 180, l2t: 180, l2s: 180, l2f: 180 }), cap: 'Lie on your belly, hands beside the chest.' },
+      { p: F({ t1: 50, t2: 70, hd: 80, a1u: 270, a1f: 270, a2u: 268, a2f: 268, l1t: 184, l1s: 184, l1f: 180, l2t: 184, l2s: 184, l2f: 180 }), cap: 'Straighten the arms and lift the chest and thighs.' }
+    ],
+    steps: ['Lie on your belly with the hands beside the lower ribs.', 'Press into the hands, straighten the arms and lift the chest and thighs off the mat.', 'Keep the shoulders soft and breathe for 3 to 5 breaths.'],
+    note: 'Try cobra or sphinx first if your lower back feels sensitive.'
+  },
+  sarvangasana: {
+    name: 'Sarvāṅgāsana', en: 'Supported Shoulder Stand', anchor: 'neck', sc: 1.1, e: ['mid'],
+    m: ['anxious', 'restless', 'tired', 'scattered', 'unmotivated'],
+    frames: [
+      { p: F(LYING), cap: 'Lie on your back.' },
+      { p: F({ t1: 255, t2: 255, hd: 165, a1u: 20, a1f: 120, a2u: 22, a2f: 122, l1t: 92, l1s: 92, l1f: 90, l2t: 90, l2s: 90, l2f: 90 }), cap: 'Lift the legs and hips, hands supporting the back.' }
+    ],
+    steps: ['Lie on your back, arms by your sides.', 'Lift the legs and hips, supporting the lower back with both hands.', 'Keep the neck still and breathe for 5 to 10 breaths. Lower slowly.'],
+    note: 'Skip this one if you have neck problems or have been advised to avoid inversions.'
+  },
+  halasana: {
+    name: 'Halāsana', en: 'Plow Pose', anchor: 'neck', sc: 1.05, e: ['low'],
+    m: ['overwhelmed', 'anxious', 'angry', 'restless', 'frustrated'],
+    frames: [
+      { p: F({ t1: 255, t2: 255, hd: 165, a1u: 20, a1f: 120, a2u: 22, a2f: 122, l1t: 92, l1s: 92, l1f: 90, l2t: 90, l2s: 90, l2f: 90 }), cap: 'Begin in a supported shoulder stand.' },
+      { p: F({ t1: 255, t2: 255, hd: 165, a1u: 0, a1f: 0, a2u: 0, a2f: 0, l1t: 208, l1s: 208, l1f: 215, l2t: 210, l2s: 210, l2f: 217 }), cap: 'Lower the legs overhead toward the floor behind you.' }
+    ],
+    steps: ['From a supported shoulder stand, lower the toes overhead to the floor.', 'Release the arms along the floor or clasp the hands behind the back.', 'Breathe for 5 to 10 breaths. Roll down slowly.'],
+    note: 'Skip this one if you have neck problems. Rest the feet on a chair if they do not reach the floor.'
+  },
+  matsyasana: {
+    name: 'Matsyāsana', en: 'Fish Pose', sc: 1.35, e: ['low', 'mid'],
+    m: ['sad', 'lonely', 'grieving', 'tired', 'doubting'],
+    frames: [
+      { p: F(LYING), cap: 'Lie on your back, legs together.' },
+      { p: F(Object.assign({}, LYING, { t1: 145, t2: 220, hd: 160 })), cap: 'Lift the chest and let the head rest back gently.' }
+    ],
+    steps: ['Lie on your back with the hands under the hips, palms down.', 'Press into the forearms and lift the chest, letting the head rest back.', 'Breathe for 5 to 8 breaths. Lift the head and lower slowly.'],
+    note: 'Keep very little weight on the head. Support the chest with a rolled blanket if you wish.'
+  },
+  parsvakonasana: {
+    name: 'Utthita Pārśvakoṇāsana', en: 'Extended Side Angle', front: true, e: ['high'],
+    m: ['angry', 'frustrated', 'doubting', 'excited', 'lonely'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall.' },
+      { p: FR({ t1: 40, t2: 40, hd: 52, a1u: -90, a1f: -90, a2u: 40, a2f: 40, l1t: -15, l1s: -90, l2t: 218, l2s: 218 }), cap: 'Step wide, bend the front knee and reach one arm overhead.' }
+    ],
+    steps: ['Step the feet wide and bend the right knee over the ankle.', 'Lower the right hand toward the shin and reach the left arm over the ear.', 'Open the chest toward the sky. Hold 5 breaths and switch sides.'],
+    note: 'Rest the lower forearm on the thigh if reaching the floor strains you.'
+  },
+  ardhachandra: {
+    name: 'Ardha Candrāsana', en: 'Half Moon Pose', front: true, e: ['high', 'mid'],
+    m: ['scattered', 'restless', 'doubting', 'excited', 'joyful'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall and find a point to focus on.' },
+      { p: FR({ t1: -10, t2: -10, hd: 20, a1u: -90, a1f: -90, a2u: 90, a2f: 90, l1t: -90, l1s: -90, l2t: 180, l2s: 180, l2f: 90 }), cap: 'Tilt sideways, lift one leg and open the top arm.' }
+    ],
+    steps: ['Stand with the feet apart and bend forward onto the right hand, resting it on a block.', 'Lift the left leg level with the hip and open the left arm up.', 'Gaze softly and breathe for 3 to 5 breaths. Lower slowly and switch.'],
+    note: 'Practise beside a wall if your balance feels unsteady.'
+  },
+  goddess: {
+    name: 'Utkaṭa Koṇāsana', en: 'Goddess Pose', front: true, e: ['high'],
+    m: ['doubting', 'angry', 'frustrated', 'excited', 'unmotivated'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall.' },
+      { p: FR({ a1u: 0, a1f: 90, a2u: 180, a2f: 90, l1t: -25, l1s: -90, l2t: 205, l2s: 270 }), cap: 'Step wide, sink into the legs and bend the elbows up.' }
+    ],
+    steps: ['Step the feet wide and turn the toes out.', 'Bend the knees over the ankles and raise the arms like a cactus.', 'Hold for 5 breaths, feeling strong and rooted.'],
+    note: 'Narrow the stance if the knees feel stressed.'
+  },
+  star: {
+    name: 'Utthita Tāḍāsana', en: 'Star Pose', front: true, e: ['high'],
+    m: ['joyful', 'excited', 'grateful', 'lonely', 'doubting'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall.' },
+      { p: FR({ a1u: 50, a1f: 50, a2u: 130, a2f: 130, l1t: -65, l1s: -65, l2t: 245, l2s: 245 }), cap: 'Step the feet wide and open the arms into a star.' }
+    ],
+    steps: ['Stand tall and step the feet wide.', 'Raise the arms into a wide V and open the chest.', 'Smile, breathe in and enjoy taking up space. Hold for 5 breaths.'],
+    note: 'Bend the knees slightly if the stance feels too wide.'
+  },
+  sidebend: {
+    name: 'Standing Side Bend', en: 'Ardha Cakrāsana', front: true, e: ['mid'],
+    m: ['restless', 'frustrated', 'scattered', 'tired', 'joyful'],
+    frames: [
+      { p: FR({}), cap: 'Stand tall.' },
+      { p: FR({ t1: 80, t2: 55, hd: 50, a1u: 80, a1f: 80, a2u: 60, a2f: 60 }), cap: 'Reach up and arc gently to one side.' }
+    ],
+    steps: ['Stand with the feet together and the arms overhead, palms joined.', 'Exhale and bend slowly to the right, keeping both hips level.', 'Breathe into the left side of the ribs, then switch sides.'],
+    note: 'Keep the movement small if you feel any strain in the lower back.'
+  },
+  backbend: {
+    name: 'Standing Backbend', en: 'Anuvittāsana', anchor: 'an1', e: ['mid', 'high'],
+    m: ['sad', 'unmotivated', 'joyful', 'doubting', 'excited'],
+    frames: [
+      { p: F({}), cap: 'Stand tall.' },
+      { p: F({ t1: 100, t2: 130, hd: 150, a1u: 145, a1f: 145, a2u: 147, a2f: 147, l1t: -100, l1s: -100, l2t: -100, l2s: -100 }), cap: 'Reach the arms up and back, press the hips forward and arch.' }
+    ],
+    steps: ['Stand with the feet hip-width apart and reach the arms overhead.', 'Press the hips forward and lift the chest as you arch back gently.', 'Breathe for 3 breaths, then rise slowly. Keep the hands on the lower back if that feels safer.'],
+    note: 'Keep the neck long and the arch small if you feel dizzy.'
+  },
+  dandasana: {
+    name: 'Daṇḍāsana', en: 'Staff Pose', e: ['low', 'mid'],
+    m: ['scattered', 'peaceful', 'restless', 'anxious'],
+    frames: [
+      { p: F(Object.assign({}, SEATED, { t1: 75, t2: 80, hd: 80 })), cap: 'Sit with the legs forward, shoulders slumped.' },
+      { p: F(SEATED), cap: 'Lengthen the spine, press the palms down and lift the chest.' }
+    ],
+    steps: ['Sit with the legs straight, feet flexed and the hands beside the hips.', 'Press the palms down and lengthen the spine upward.', 'Breathe evenly and hold for 5 to 10 breaths.'],
+    note: 'Sit on a folded blanket and bend the knees if the back rounds.'
+  },
+  vira3: {
+    name: 'Vīrabhadrāsana III', en: 'Warrior III', anchor: 'an1', e: ['high'],
+    m: ['scattered', 'doubting', 'excited', 'restless', 'unmotivated'],
+    frames: [
+      { p: F({}), cap: 'Stand tall and fix your gaze on one spot.' },
+      { p: F({ t1: 0, t2: 0, hd: 5, a1u: 0, a1f: 0, a2u: 2, a2f: 2, l1t: -90, l1s: -90, l2t: -180, l2s: -180, l2f: 90 }), cap: 'Hinge forward and lift the back leg into one long line.' }
+    ],
+    steps: ['Stand on the left foot with the arms forward.', 'Hinge forward and lift the right leg until the body is one line.', 'Keep the hips level and hold for 3 to 5 breaths. Switch sides.'],
+    note: 'Rest the hands on a wall or chair if balance feels shaky.'
+  },
+  baddha: {
+    name: 'Baddha Koṇāsana', en: 'Bound Angle Pose', front: true, e: ['low'],
+    m: ['anxious', 'sad', 'lonely', 'grieving', 'peaceful', 'tired'],
+    frames: [
+      { p: FR({ l1t: -15, l1s: 177, l1f: 270, l2t: 195, l2s: 3, l2f: 270, a1u: -60, a1f: -44, a2u: 240, a2f: 224 }), cap: 'Sit tall with the soles of the feet together.' },
+      { p: FR({ l1t: -15, l1s: 177, l1f: 270, l2t: 195, l2s: 3, l2f: 270, a1u: -96, a1f: -92, a2u: 276, a2f: 272 }), cap: 'Hold the feet and let the knees drop open.' }
+    ],
+    steps: ['Sit with the soles of the feet together and the knees falling open.', 'Hold the feet or ankles and lengthen the spine.', 'Breathe slowly for 1 to 3 minutes.'],
+    note: 'Sit on a folded blanket and support the knees with cushions if they float high.'
+  }
+};
+
+
+/* ---------- Verses (Sanskrit from public-domain texts; English is paraphrase) ---------- */
+var VERSES = [{"src":"Bhagavad Gītā 2.3","sys":"BG","dev":"क्लैब्यं मा स्म गमः पार्थ नैतत्त्वय्युपपद्यते ।\nक्षुद्रं हृदयदौर्बल्यं त्यक्त्वोत्तिष्ठ परन्तप ॥","iast":"klaibyaṃ mā sma gamaḥ pārtha naitattvayyupapadyate |\nkṣudraṃ hṛdayadaurbalyaṃ tyaktvottiṣṭha parantapa","en":"Do not give in to weakness. It does not suit you. Shake off this small faintness of heart and stand up.","why":"You are stronger than this moment suggests. Stand up, one step at a time.","moods":["doubting","unmotivated"]},{"src":"Bhagavad Gītā 2.13","sys":"BG","dev":"देहिनोऽस्मिन्यथा देहे कौमारं यौवनं जरा ।\nतथा देहान्तरप्राप्तिर्धीरस्तत्र न मुह्यति ॥","iast":"dehino'sminyathā dehe kaumāraṃ yauvanaṃ jarā |\ntathā dehāntaraprāptirdhīrastatra na muhyati","en":"As the embodied one passes through childhood, youth and old age, so it passes to another body. The steady person is not troubled by this.","why":"Everything in life keeps changing. Let yourself feel it, and trust that you can bear it.","moods":["grieving","sad"]},{"src":"Bhagavad Gītā 2.14","sys":"BG","dev":"मात्रास्पर्शास्तु कौन्तेय शीतोष्णसुखदुःखदाः ।\nआगमापायिनोऽनित्यास्तांस्तितिक्षस्व भारत ॥","iast":"mātrāsparśāstu kaunteya śītoṣṇasukhaduḥkhadāḥ |\nāgamāpāyino'nityāstāṃstitikṣasva bhārata","en":"Heat and cold, pleasure and pain arrive and leave. None of them lasts. Bear them with patience.","why":"This feeling is weather. It will move on.","moods":["sad","frustrated","grieving"]},{"src":"Bhagavad Gītā 2.16","sys":"BG","dev":"नासतो विद्यते भावो नाभावो विद्यते सतः ।\nउभयोरपि दृष्टोऽन्तस्त्वनयोस्तत्त्वदर्शिभिः ॥","iast":"nāsato vidyate bhāvo nābhāvo vidyate sataḥ |\nubhayorapi dṛṣṭo'ntastvanayostattvadarśibhiḥ","en":"What is unreal has no lasting being, and what is real never ceases to be.","why":"Beneath the changing feelings there is something steady that stays with you.","moods":["grieving","anxious"]},{"src":"Bhagavad Gītā 2.20","sys":"BG","dev":"न जायते म्रियते वा कदाचिन्\nनायं भूत्वा भविता वा न भूयः ।\nअजो नित्यः शाश्वतोऽयं पुराणो\nन हन्यते हन्यमाने शरीरे ॥","iast":"na jāyate mriyate vā kadācin\nnāyaṃ bhūtvā bhavitā vā na bhūyaḥ |\najo nityaḥ śāśvato'yaṃ purāṇo\nna hanyate hanyamāne śarīre","en":"It is never born and never dies. Ancient and constant, it is not destroyed when the body is destroyed.","why":"Grief is love with nowhere to go. Let it move through you slowly.","moods":["grieving"]},{"src":"Bhagavad Gītā 2.22","sys":"BG","dev":"वासांसि जीर्णानि यथा विहाय\nनवानि गृह्णाति नरोऽपराणि ।\nतथा शरीराणि विहाय जीर्णा-\nन्यन्यानि संयाति नवानि देही ॥","iast":"vāsāṃsi jīrṇāni yathā vihāya\nnavāni gṛhṇāti naro'parāṇi |\ntathā śarīrāṇi vihāya jīrṇā-\nnyanyāni saṃyāti navāni dehī","en":"As a person puts on new clothes and discards the worn-out ones, so the embodied self takes new bodies and leaves the old.","why":"Endings are part of a longer turning. Rest with what has ended.","moods":["grieving"]},{"src":"Bhagavad Gītā 2.23","sys":"BG","dev":"नैनं छिन्दन्ति शस्त्राणि नैनं दहति पावकः ।\nन चैनं क्लेदयन्त्यापो न शोषयति मारुतः ॥","iast":"nainaṃ chindanti śastrāṇi nainaṃ dahati pāvakaḥ |\nna cainaṃ kledayantyāpo na śoṣayati mārutaḥ","en":"Weapons do not cut it, fire does not burn it, water does not wet it and wind does not dry it.","why":"There is a core in you that worry cannot touch.","moods":["anxious","grieving"]},{"src":"Bhagavad Gītā 2.27","sys":"BG","dev":"जातस्य हि ध्रुवो मृत्युर्ध्रुवं जन्म मृतस्य च ।\nतस्मादपरिहार्येऽर्थे न त्वं शोचितुमर्हसि ॥","iast":"jātasya hi dhruvo mṛtyurdhruvaṃ janma mṛtasya ca |\ntasmādaparihārye'rthe na tvaṃ śocitumarhasi","en":"For one who is born, death is certain, and for one who dies, birth is certain. So do not grieve over what cannot be avoided.","why":"Some things cannot be changed. You can still choose how gently to hold them.","moods":["grieving"]},{"src":"Bhagavad Gītā 2.38","sys":"BG","dev":"सुखदुःखे समे कृत्वा लाभालाभौ जयाजयौ ।\nततो युद्धाय युज्यस्व नैवं पापमवाप्स्यसि ॥","iast":"sukhaduḥkhe same kṛtvā lābhālābhau jayājayau |\ntato yuddhāya yujyasva naivaṃ pāpamavāpsyasi","en":"Treat pleasure and pain, gain and loss, victory and defeat alike, then engage in your work.","why":"Meet the day with an even mind, whatever it brings.","moods":["frustrated","anxious","excited"]},{"src":"Bhagavad Gītā 2.40","sys":"BG","dev":"नेहाभिक्रमनाशोऽस्ति प्रत्यवायो न विद्यते ।\nस्वल्पमप्यस्य धर्मस्य त्रायते महतो भयात् ॥","iast":"nehābhikramanāśo'sti pratyavāyo na vidyate |\nsvalpamapyasya dharmasya trāyate mahato bhayāt","en":"On this path no effort is wasted and nothing is lost. Even a little of this practice protects you from great fear.","why":"A few quiet minutes are enough. You do not have to fix everything today.","moods":["anxious"]},{"src":"Bhagavad Gītā 2.47","sys":"BG","dev":"कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥","iast":"karmaṇyevādhikāraste mā phaleṣu kadācana |\nmā karmaphalaheturbhūrmā te saṅgo'stvakarmaṇi","en":"You have a right to your actions, never to their fruits. Do not be driven by results, and do not cling to inaction.","why":"Do the next small thing well. Leave the rest for later.","moods":["overwhelmed","anxious","unmotivated"]},{"src":"Bhagavad Gītā 2.48","sys":"BG","dev":"योगस्थः कुरु कर्माणि सङ्गं त्यक्त्वा धनञ्जय ।\nसिद्ध्यसिद्ध्योः समो भूत्वा समत्वं योग उच्यते ॥","iast":"yogasthaḥ kuru karmāṇi saṅgaṃ tyaktvā dhanañjaya |\nsiddhyasiddhyoḥ samo bhūtvā samatvaṃ yoga ucyate","en":"Established in yoga, do your work without clinging, even-minded in success and failure. This evenness is called yoga.","why":"Give the task even attention, whatever comes of it.","moods":["scattered","excited"]},{"src":"Bhagavad Gītā 2.50","sys":"BG","dev":"बुद्धियुक्तो जहातीह उभे सुकृतदुष्कृते ।\nतस्माद्योगाय युज्यस्व योगः कर्मसु कौशलम् ॥","iast":"buddhiyukto jahātīha ubhe sukṛtaduṣkṛte |\ntasmādyogāya yujyasva yogaḥ karmasu kauśalam","en":"A steady mind leaves behind both good and bad results. So devote yourself to yoga. Yoga is skill in action.","why":"Skill grows through steady doing, not through perfect feeling.","moods":["unmotivated","doubting"]},{"src":"Bhagavad Gītā 2.55","sys":"BG","dev":"प्रजहाति यदा कामान्सर्वान्पार्थ मनोगतान् ।\nआत्मन्येवात्मना तुष्टः स्थितप्रज्ञस्तदोच्यते ॥","iast":"prajahāti yadā kāmānsarvānpārtha manogatān |\nātmanyevātmanā tuṣṭaḥ sthitaprajñastadocyate","en":"When a person lets go of all the desires of the mind and is content in the Self alone, they are called steady in wisdom.","why":"Notice how much of the wanting can simply be set down for now.","moods":["peaceful"]},{"src":"Bhagavad Gītā 2.56","sys":"BG","dev":"दुःखेष्वनुद्विग्नमनाः सुखेषु विगतस्पृहः ।\nवीतरागभयक्रोधः स्थितधीर्मुनिरुच्यते ॥","iast":"duḥkheṣvanudvignamanāḥ sukheṣu vigataspṛhaḥ |\nvītarāgabhayakrodhaḥ sthitadhīrmunirucyate","en":"One whose mind is not shaken by sorrow, who does not crave pleasure and is free of fear and anger, is a sage of steady mind.","why":"You do not have to chase good feelings or fear the hard ones.","moods":["sad","anxious"]},{"src":"Bhagavad Gītā 2.57","sys":"BG","dev":"यः सर्वत्रानभिस्नेहस्तत्तत्प्राप्य शुभाशुभम् ।\nनाभिनन्दति न द्वेष्टि तस्य प्रज्ञा प्रतिष्ठिता ॥","iast":"yaḥ sarvatrānabhisnehastattatprāpya śubhāśubham |\nnābhinandati na dveṣṭi tasya prajñā pratiṣṭhitā","en":"One who is unattached everywhere, who neither rejoices nor recoils on meeting good or bad, has steady wisdom.","why":"Hold the good lightly so it can come and go.","moods":["joyful","excited"]},{"src":"Bhagavad Gītā 2.58","sys":"BG","dev":"यदा संहरते चायं कूर्मोऽङ्गानीव सर्वशः ।\nइन्द्रियाणीन्द्रियार्थेभ्यस्तस्य प्रज्ञा प्रतिष्ठिता ॥","iast":"yadā saṃharate cāyaṃ kūrmo'ṅgānīva sarvaśaḥ |\nindriyāṇīndriyārthebhyastasya prajñā pratiṣṭhitā","en":"When one draws the senses in from their objects, as a tortoise draws in its limbs, wisdom is steady.","why":"Turn your attention inward and let the senses go quiet.","moods":["scattered","restless"]},{"src":"Bhagavad Gītā 2.62","sys":"BG","dev":"ध्यायतो विषयान्पुंसः सङ्गस्तेषूपजायते ।\nसङ्गात्सञ्जायते कामः कामात्क्रोधोऽभिजायते ॥","iast":"dhyāyato viṣayānpuṃsaḥ saṅgasteṣūpajāyate |\nsaṅgātsañjāyate kāmaḥ kāmātkrodho'bhijāyate","en":"Thinking about the objects of the senses, attachment to them grows. From attachment comes desire, and from desire comes anger.","why":"Notice where the mind keeps circling, and gently stop feeding it.","moods":["scattered","frustrated"]},{"src":"Bhagavad Gītā 2.63","sys":"BG","dev":"क्रोधाद्भवति सम्मोहः सम्मोहात्स्मृतिविभ्रमः ।\nस्मृतिभ्रंशाद् बुद्धिनाशो बुद्धिनाशात्प्रणश्यति ॥","iast":"krodhādbhavati sammohaḥ sammohātsmṛtivibhramaḥ |\nsmṛtibhraṃśād buddhināśo buddhināśātpraṇaśyati","en":"From anger comes confusion, from confusion a loss of memory, and from that a loss of clear thinking. When clear thinking is lost, a person is lost.","why":"Let the heat pass through the body before you speak or act.","moods":["angry"]},{"src":"Bhagavad Gītā 2.64","sys":"BG","dev":"रागद्वेषविमुक्तैस्तु विषयानिन्द्रियैश्चरन् । (or वियुक्तैस्तु)\nआत्मवश्यैर्विधेयात्मा प्रसादमधिगच्छति ॥","iast":"rāgadveṣavimuktaistu viṣayānindriyaiścaran | (or viyuktaistu)\nātmavaśyairvidheyātmā prasādamadhigacchati","en":"The self-controlled person, moving among the senses free from attraction and aversion, attains peace.","why":"Move through the day without grabbing at what pleases or pushing away what does not.","moods":["frustrated","angry"]},{"src":"Bhagavad Gītā 2.65","sys":"BG","dev":"प्रसादे सर्वदुःखानां हानिरस्योपजायते ।\nप्रसन्नचेतसो ह्याशु बुद्धिः पर्यवतिष्ठते ॥","iast":"prasāde sarvaduḥkhānāṃ hānirasyopajāyate |\nprasannacetaso hyāśu buddhiḥ paryavatiṣṭhate","en":"In that peace, all sorrows come to an end. For the mind of the peaceful soon becomes steady.","why":"Peace first, then clarity. Let the mind settle before you decide anything.","moods":["sad"]},{"src":"Bhagavad Gītā 2.66","sys":"BG","dev":"नास्ति बुद्धिरयुक्तस्य न चायुक्तस्य भावना ।\nन चाभावयतः शान्तिरशान्तस्य कुतः सुखम् ॥","iast":"nāsti buddhirayuktasya na cāyuktasya bhāvanā |\nna cābhāvayataḥ śāntiraśāntasya kutaḥ sukham","en":"There is no steady wisdom for the unsettled, and no peace for those without peace. How can there be happiness without peace?","why":"Peace is the ground. Return to it before you chase anything else.","moods":["restless","scattered"]},{"src":"Bhagavad Gītā 2.70","sys":"BG","dev":"आपूर्यमाणमचलप्रतिष्ठं\nसमुद्रमापः प्रविशन्ति यद्वत् ।\nतद्वत्कामा यं प्रविशन्ति सर्वे\nस शान्तिमाप्नोति न कामकामी ॥","iast":"āpūryamāṇamacalapratiṣṭhaṃ\nsamudramāpaḥ praviśanti yadvat |\ntadvatkāmā yaṃ praviśanti sarve\nsa śāntimāpnoti na kāmakāmī","en":"As the ocean stays still while waters flow into it from all sides, so the one into whom desires flow remains at peace.","why":"Let thoughts arrive like rivers into a still sea.","moods":["peaceful","restless"]},{"src":"Bhagavad Gītā 3.8","sys":"BG","dev":"नियतं कुरु कर्म त्वं कर्म ज्यायो ह्यकर्मणः ।\nशरीरयात्रापि च ते न प्रसिद्ध्येदकर्मणः ॥","iast":"niyataṃ kuru karma tvaṃ karma jyāyo hyakarmaṇaḥ |\nśarīrayātrāpi ca te na prasiddhyedakarmaṇaḥ","en":"Do your assigned work, for action is better than inaction. Even the upkeep of the body cannot be done without action.","why":"Begin with the smallest honest action.","moods":["unmotivated","tired"]},{"src":"Bhagavad Gītā 3.30","sys":"BG","dev":"मयि सर्वाणि कर्माणि संन्यस्याध्यात्मचेतसा ।\nनिराशीर्निर्ममो भूत्वा युध्यस्व विगतज्वरः ॥","iast":"mayi sarvāṇi karmāṇi saṃnyasyādhyātmacetasā |\nnirāśīrnirmamo bhūtvā yudhyasva vigatajvaraḥ","en":"Offer all your actions to the highest, with the mind turned inward. Free of hope and ownership, and free of fever, do your work.","why":"Work without the fever. Do your part and release the outcome.","moods":["overwhelmed","anxious"]},{"src":"Bhagavad Gītā 3.35","sys":"BG","dev":"श्रेयान्स्वधर्मो विगुणः परधर्मात्स्वनुष्ठितात् ।\nस्वधर्मे निधनं श्रेयः परधर्मो भयावहः ॥","iast":"śreyānsvadharmo viguṇaḥ paradharmātsvanuṣṭhitāt |\nsvadharme nidhanaṃ śreyaḥ paradharmo bhayāvahaḥ","en":"Better is your own duty done imperfectly than another's done well. Your own path is the one that is safe to walk.","why":"Stop comparing. Your own path is the one you can walk.","moods":["doubting"]},{"src":"Bhagavad Gītā 3.37","sys":"BG","dev":"काम एष क्रोध एष रजोगुणसमुद्भवः ।\nमहाशनो महापाप्मा विद्ध्येनमिह वैरिणम् ॥","iast":"kāma eṣa krodha eṣa rajoguṇasamudbhavaḥ |\nmahāśano mahāpāpmā viddhyenamiha vairiṇam","en":"It is desire, it is anger, born of restless energy. It devours and does harm. Know it as the enemy here.","why":"Anger is energy. Notice it, then decide where to send it.","moods":["angry","frustrated"]},{"src":"Bhagavad Gītā 4.22","sys":"BG","dev":"यदृच्छालाभसन्तुष्टो द्वन्द्वातीतो विमत्सरः ।\nसमः सिद्धावसिद्धौ च कृत्वापि न निबध्यते ॥","iast":"yadṛcchālābhasantuṣṭo dvandvātīto vimatsaraḥ |\nsamaḥ siddhāvasiddhau ca kṛtvāpi na nibadhyate","en":"Content with what comes without effort, beyond the pairs of opposites and free of envy, steady in success and failure, one is not bound by action.","why":"Feel what has already come to you today, and let that be enough.","moods":["grateful","peaceful"]},{"src":"Bhagavad Gītā 4.39","sys":"BG","dev":"श्रद्धावाँल्लभते ज्ञानं तत्परः संयतेन्द्रियः ।\nज्ञानं लब्ध्वा परां शान्तिमचिरेणाधिगच्छति ॥","iast":"śraddhāvā~llabhate jñānaṃ tatparaḥ saṃyatendriyaḥ |\njñānaṃ labdhvā parāṃ śāntimacireṇādhigacchati","en":"One who has faith, who is devoted and has mastered the senses, gains wisdom. Having gained it, they soon find lasting peace.","why":"Trust the process enough to keep showing up.","moods":["doubting","unmotivated"]},{"src":"Bhagavad Gītā 5.10","sys":"BG","dev":"ब्रह्मण्याधाय कर्माणि सङ्गं त्यक्त्वा करोति यः ।\nलिप्यते न स पापेन पद्मपत्रमिवाम्भसा ॥","iast":"brahmaṇyādhāya karmāṇi saṅgaṃ tyaktvā karoti yaḥ |\nlipyate na sa pāpena padmapatramivāmbhasā","en":"One who acts without attachment, offering actions to the highest, is untouched by wrong, as a lotus leaf is untouched by water.","why":"Let the day's worries run off you like water off a lotus leaf.","moods":["overwhelmed","anxious"]},{"src":"Bhagavad Gītā 5.18","sys":"BG","dev":"विद्याविनयसम्पन्ने ब्राह्मणे गवि हस्तिनि ।\nशुनि चैव श्वपाके च पण्डिताः समदर्शिनः ॥","iast":"vidyāvinayasampanne brāhmaṇe gavi hastini |\nśuni caiva śvapāke ca paṇḍitāḥ samadarśinaḥ","en":"The wise look with an equal eye on a learned and humble teacher, a cow, an elephant, a dog and an outcast.","why":"Look for what you share with everyone around you.","moods":["lonely","peaceful"]},{"src":"Bhagavad Gītā 5.20","sys":"BG","dev":"न प्रहृष्येत्प्रियं प्राप्य नोद्विजेत्प्राप्य चाप्रियम् ।\nस्थिरबुद्धिरसम्मूढो ब्रह्मविद् ब्रह्मणि स्थितः ॥","iast":"na prahṛṣyetpriyaṃ prāpya nodvijetprāpya cāpriyam |\nsthirabuddhirasammūḍho brahmavid brahmaṇi sthitaḥ","en":"Neither rejoicing on gaining the pleasant nor shrinking on gaining the unpleasant, steady and unbewildered, one rests in the highest.","why":"Enjoy the high without gripping it. Stay steady.","moods":["excited","grateful"]},{"src":"Bhagavad Gītā 5.29","sys":"BG","dev":"भोक्तारं यज्ञतपसां सर्वलोकमहेश्वरम् ।\nसुहृदं सर्वभूतानां ज्ञात्वा मां शान्तिमृच्छति ॥","iast":"bhoktāraṃ yajñatapasāṃ sarvalokamaheśvaram |\nsuhṛdaṃ sarvabhūtānāṃ jñātvā māṃ śāntimṛcchati","en":"Knowing the highest as the friend of all beings, one attains peace.","why":"Even when no one is near, you are held within something larger.","moods":["lonely","peaceful"]},{"src":"Bhagavad Gītā 6.5","sys":"BG","dev":"उद्धरेदात्मनात्मानं नात्मानमवसादयेत् ।\nआत्मैव ह्यात्मनो बन्धुरात्मैव रिपुरात्मनः ॥","iast":"uddharedātmanātmānaṃ nātmānamavasādayet |\nātmaiva hyātmano bandhurātmaiva ripurātmanaḥ","en":"Lift yourself by your own effort and do not let yourself sink. The self alone is its own friend, and its own enemy.","why":"Stand wide and strong. Be your own ally today.","moods":["doubting"]},{"src":"Bhagavad Gītā 6.6","sys":"BG","dev":"बन्धुरात्मात्मनस्तस्य येनात्मैवात्मना जितः ।\nअनात्मनस्तु शत्रुत्वे वर्तेतात्मैव शत्रुवत् ॥","iast":"bandhurātmātmanastasya yenātmaivātmanā jitaḥ |\nanātmanastu śatrutve vartetātmaiva śatruvat","en":"For one who has conquered the mind, the mind is a friend. For one who has not, the mind acts as an enemy.","why":"Speak to yourself the way you would to a good friend.","moods":["doubting","sad"]},{"src":"Bhagavad Gītā 6.7","sys":"BG","dev":"जितात्मनः प्रशान्तस्य परमात्मा समाहितः ।\nशीतोष्णसुखदुःखेषु तथा मानापमानयोः ॥","iast":"jitātmanaḥ praśāntasya paramātmā samāhitaḥ |\nśītoṣṇasukhaduḥkheṣu tathā mānāpamānayoḥ","en":"For one who has mastered the mind and become peaceful, the highest Self is steady in cold and heat, joy and sorrow, honour and dishonour.","why":"Calm first. The rest can wait.","moods":["angry","peaceful"]},{"src":"Bhagavad Gītā 6.16","sys":"BG","dev":"नात्यश्नतस्तु योगोऽस्ति न चैकान्तमनश्नतः ।\nन चातिस्वप्नशीलस्य जाग्रतो नैव चार्जुन ॥","iast":"nātyaśnatastu yogo'sti na caikāntamanaśnataḥ |\nna cātisvapnaśīlasya jāgrato naiva cārjuna","en":"Yoga is not for one who eats too much or too little, nor for one who sleeps too much or too little.","why":"Rest properly, eat properly and then practise. Balance is the work.","moods":["tired"]},{"src":"Bhagavad Gītā 6.17","sys":"BG","dev":"युक्ताहारविहारस्य युक्तचेष्टस्य कर्मसु ।\nयुक्तस्वप्नावबोधस्य योगो भवति दुःखहा ॥","iast":"yuktāhāravihārasya yuktaceṣṭasya karmasu |\nyuktasvapnāvabodhasya yogo bhavati duḥkhahā","en":"For one who is moderate in food and recreation, in action, and in sleep and waking, yoga puts an end to sorrow.","why":"Balance, not more effort, is the remedy for exhaustion.","moods":["tired"]},{"src":"Bhagavad Gītā 6.19","sys":"BG","dev":"यथा दीपो निवातस्थो नेङ्गते सोपमा स्मृता ।\nयोगिनो यतचित्तस्य युञ्जतो योगमात्मनः ॥","iast":"yathā dīpo nivātastho neṅgate sopamā smṛtā |\nyogino yatacittasya yuñjato yogamātmanaḥ","en":"As a lamp in a windless place does not flicker, so is the yogi whose mind is controlled and absorbed in the Self.","why":"Be the flame in a still room.","moods":["restless","peaceful"]},{"src":"Bhagavad Gītā 6.20","sys":"BG","dev":"यत्रोपरमते चित्तं निरुद्धं योगसेवया ।\nयत्र चैवात्मनात्मानं पश्यन्नात्मनि तुष्यति ॥","iast":"yatroparamate cittaṃ niruddhaṃ yogasevayā |\nyatra caivātmanātmānaṃ paśyannātmani tuṣyati","en":"When the mind, restrained by the practice of yoga, becomes still, one sees the Self by the Self and is content.","why":"Stillness is not empty. Sit in it for a few breaths.","moods":["peaceful"]},{"src":"Bhagavad Gītā 6.23","sys":"BG","dev":"तं विद्याद् दुःखसंयोगवियोगं योगसंज्ञितम् ।\nस निश्चयेन योक्तव्यो योगोऽनिर्विण्णचेतसा ॥","iast":"taṃ vidyād duḥkhasaṃyogaviyogaṃ yogasaṃjñitam |\nsa niścayena yoktavyo yogo'nirviṇṇacetasā","en":"Know that yoga is freedom from contact with pain. Practise it with determination and an undespairing mind.","why":"Keep going gently. Hope is part of the practice.","moods":["sad","unmotivated"]},{"src":"Bhagavad Gītā 6.26","sys":"BG","dev":"यतो यतो निश्चरति मनश्चञ्चलमस्थिरम् ।\nततस्ततो नियम्यैतदात्मन्येव वशं नयेत् ॥","iast":"yato yato niścarati manaścañcalamasthiram |\ntatastato niyamyaitadātmanyeva vaśaṃ nayet","en":"Wherever the restless, unsteady mind wanders, draw it back and bring it under the control of the Self.","why":"The mind wanders. Bringing it back, again and again, is the practice.","moods":["restless","scattered"]},{"src":"Bhagavad Gītā 6.27","sys":"BG","dev":"प्रशान्तमनसं ह्येनं योगिनं सुखमुत्तमम् ।\nउपैति शान्तरजसं ब्रह्मभूतमकल्मषम् ॥","iast":"praśāntamanasaṃ hyenaṃ yoginaṃ sukhamuttamam |\nupaiti śāntarajasaṃ brahmabhūtamakalmaṣam","en":"Supreme happiness comes to the yogi whose mind is peaceful, whose restlessness is stilled and who is free of stain.","why":"Rise tall and let the arms lift the feeling.","moods":["joyful","peaceful"]},{"src":"Bhagavad Gītā 6.28","sys":"BG","dev":"युञ्जन्नेवं सदात्मानं योगी विगतकल्मषः ।\nसुखेन ब्रह्मसंस्पर्शमत्यन्तं सुखमश्नुते ॥","iast":"yuñjannevaṃ sadātmānaṃ yogī vigatakalmaṣaḥ |\nsukhena brahmasaṃsparśamatyantaṃ sukhamaśnute","en":"Constantly joining the self with yoga, free from impurity, the yogi easily enjoys the endless bliss of contact with the highest.","why":"Joy comes more easily when practice is regular.","moods":["joyful"]},{"src":"Bhagavad Gītā 6.29","sys":"BG","dev":"सर्वभूतस्थमात्मानं सर्वभूतानि चात्मनि ।\nईक्षते योगयुक्तात्मा सर्वत्र समदर्शनः ॥","iast":"sarvabhūtasthamātmānaṃ sarvabhūtāni cātmani |\nīkṣate yogayuktātmā sarvatra samadarśanaḥ","en":"One whose mind is steadied in yoga sees the Self in all beings and all beings in the Self, seeing the same everywhere.","why":"You are connected, even when no one else is in the room.","moods":["lonely"]},{"src":"Bhagavad Gītā 6.30","sys":"BG","dev":"यो मां पश्यति सर्वत्र सर्वं च मयि पश्यति ।\nतस्याहं न प्रणश्यामि स च मे न प्रणश्यति ॥","iast":"yo māṃ paśyati sarvatra sarvaṃ ca mayi paśyati |\ntasyāhaṃ na praṇaśyāmi sa ca me na praṇaśyati","en":"For one who sees me everywhere and sees everything in me, I am never lost, and neither are they lost to me.","why":"Nothing real is ever truly separate from you.","moods":["lonely"]},{"src":"Bhagavad Gītā 6.32","sys":"BG","dev":"आत्मौपम्येन सर्वत्र समं पश्यति योऽर्जुन ।\nसुखं वा यदि वा दुःखं स योगी परमो मतः ॥","iast":"ātmaupamyena sarvatra samaṃ paśyati yo'rjuna |\nsukhaṃ vā yadi vā duḥkhaṃ sa yogī paramo mataḥ","en":"One who sees the pleasure and pain of others as if they were one's own is considered the best yogi.","why":"Reach toward someone today, even in a small way.","moods":["lonely","grateful"]},{"src":"Bhagavad Gītā 6.35","sys":"BG","dev":"असंशयं महाबाहो मनो दुर्निग्रहं चलम् ।\nअभ्यासेन तु कौन्तेय वैराग्येण च गृह्यते ॥","iast":"asaṃśayaṃ mahābāho mano durnigrahaṃ calam |\nabhyāsena tu kaunteya vairāgyeṇa ca gṛhyate","en":"The mind is restless and hard to restrain, no doubt. Yet through steady practice and letting go it can be held.","why":"Slow, rhythmic movement gives a restless mind something to follow.","moods":["restless"]},{"src":"Bhagavad Gītā 6.40","sys":"BG","dev":"पार्थ नैवेह नामुत्र विनाशस्तस्य विद्यते ।\nन हि कल्याणकृत्कश्चिद् दुर्गतिं तात गच्छति ॥","iast":"pārtha naiveha nāmutra vināśastasya vidyate |\nna hi kalyāṇakṛtkaścid durgatiṃ tāta gacchati","en":"Neither here nor hereafter is there ruin for such a person. No one who does good ever comes to a bad end.","why":"Your sincere effort counts even when you cannot see results.","moods":["anxious","doubting"]},{"src":"Bhagavad Gītā 8.7","sys":"BG","dev":"तस्मात्सर्वेषु कालेषु मामनुस्मर युध्य च ।\nमय्यर्पितमनोबुद्धिर्मामेवैष्यस्यसंशयः (orसंशयम्) ॥","iast":"tasmātsarveṣu kāleṣu māmanusmara yudhya ca |\nmayyarpitamanobuddhirmāmevaiṣyasyasaṃśayaḥ (orsaṃśayam)","en":"Therefore at all times remember the highest and do your work. With mind and intellect fixed there, you will surely arrive.","why":"Bring your full attention to this moment and act.","moods":["excited","overwhelmed"]},{"src":"Bhagavad Gītā 9.22","sys":"BG","dev":"अनन्याश्चिन्तयन्तो मां ये जनाः पर्युपासते ।\nतेषां नित्याभियुक्तानां योगक्षेमं वहाम्यहम् ॥","iast":"ananyāścintayanto māṃ ye janāḥ paryupāsate |\nteṣāṃ nityābhiyuktānāṃ yogakṣemaṃ vahāmyaham","en":"For those who think of me alone and are steadily devoted, I bring what they lack and preserve what they have.","why":"You do not have to carry everything alone.","moods":["anxious","overwhelmed"]},{"src":"Bhagavad Gītā 9.26","sys":"BG","dev":"पत्रं पुष्पं फलं तोयं यो मे भक्त्या प्रयच्छति ।\nतदहं भक्त्युपहृतमश्नामि प्रयतात्मनः ॥","iast":"patraṃ puṣpaṃ phalaṃ toyaṃ yo me bhaktyā prayacchati |\ntadahaṃ bhaktyupahṛtamaśnāmi prayatātmanaḥ","en":"Whoever offers me with love a leaf, a flower, a fruit or water, I accept that loving offering.","why":"The size of the gift matters less than the love in it.","moods":["grateful"]},{"src":"Bhagavad Gītā 9.29","sys":"BG","dev":"समोऽहं सर्वभूतेषु न मे द्वेष्योऽस्ति न प्रियः ।\nये भजन्ति तु मां भक्त्या मयि ते तेषु चाप्यहम् ॥","iast":"samo'haṃ sarvabhūteṣu na me dveṣyo'sti na priyaḥ |\nye bhajanti tu māṃ bhaktyā mayi te teṣu cāpyaham","en":"I am the same to all beings. None is hateful or dear to me. But those who worship with devotion are in me and I am in them.","why":"You belong, exactly as you are.","moods":["lonely"]},{"src":"Bhagavad Gītā 10.9","sys":"BG","dev":"मच्चित्ता मद्गतप्राणा बोधयन्तः परस्परम् ।\nकथयन्तश्च मां नित्यं तुष्यन्ति च रमन्ति च ॥","iast":"maccittā madgataprāṇā bodhayantaḥ parasparam |\nkathayantaśca māṃ nityaṃ tuṣyanti ca ramanti ca","en":"With minds turned to me and lives given to me, enlightening one another and always speaking of me, they are content and delighted.","why":"Joy grows when it is shared. Talk to someone you trust.","moods":["joyful","grateful"]},{"src":"Bhagavad Gītā 12.13","sys":"BG","dev":"अद्वेष्टा सर्वभूतानां मैत्रः करुण एव च ।\nनिर्ममो निरहङ्कारः समदुःखसुखः क्षमी ॥","iast":"adveṣṭā sarvabhūtānāṃ maitraḥ karuṇa eva ca |\nnirmamo nirahaṅkāraḥ samaduḥkhasukhaḥ kṣamī","en":"One who hates no being, who is friendly and compassionate, free from possessiveness and ego, even-minded in pain and pleasure, and patient.","why":"Meet the next person with friendliness. It softens you too.","moods":["angry","lonely"]},{"src":"Bhagavad Gītā 12.14","sys":"BG","dev":"सन्तुष्टः सततं योगी यतात्मा दृढनिश्चयः ।\nमय्यर्पितमनोबुद्धिर्यो मद्भक्तः स मे प्रियः ॥","iast":"santuṣṭaḥ satataṃ yogī yatātmā dṛḍhaniścayaḥ |\nmayyarpitamanobuddhiryo madbhaktaḥ sa me priyaḥ","en":"Always content, self-controlled, firm in resolve, with mind and intellect given over, such a devotee is dear to me.","why":"Contentment is a practice, not a reward.","moods":["grateful","peaceful"]},{"src":"Bhagavad Gītā 12.15","sys":"BG","dev":"यस्मान्नोद्विजते लोको लोकान्नोद्विजते च यः ।\nहर्षामर्षभयोद्वेगैर्मुक्तो यः स च मे प्रियः ॥","iast":"yasmānnodvijate loko lokānnodvijate ca yaḥ |\nharṣāmarṣabhayodvegairmukto yaḥ sa ca me priyaḥ","en":"One by whom the world is not disturbed, and who is not disturbed by the world, free from elation, impatience, fear and anxiety, is dear to me.","why":"Be a calm presence for those around you.","moods":["peaceful","angry"]},{"src":"Bhagavad Gītā 13.28","sys":"BG","dev":"समं सर्वेषु भूतेषु तिष्ठन्तं परमेश्वरम् ।\nविनश्यत्स्वविनश्यन्तं यः पश्यति स पश्यति ॥","iast":"samaṃ sarveṣu bhūteṣu tiṣṭhantaṃ parameśvaram |\nvinaśyatsvavinaśyantaṃ yaḥ paśyati sa paśyati","en":"Seeing the same lord present everywhere, one does not harm oneself by oneself, and so reaches the highest goal.","why":"Do no harm to yourself today. Start there.","moods":["lonely","peaceful"]},{"src":"Bhagavad Gītā 14.24","sys":"BG","dev":"समदुःखसुखः स्वस्थः समलोष्टाश्मकाञ्चनः ।\nतुल्यप्रियाप्रियो धीरस्तुल्यनिन्दात्मसंस्तुतिः ॥","iast":"samaduḥkhasukhaḥ svasthaḥ samaloṣṭāśmakāñcanaḥ |\ntulyapriyāpriyo dhīrastulyanindātmasaṃstutiḥ","en":"Equal in pain and pleasure, steady in the Self, regarding a clod, a stone and gold alike, the same toward loved and unloved, steady in praise and blame.","why":"Let praise and blame pass through you without taking root.","moods":["peaceful","frustrated"]},{"src":"Bhagavad Gītā 17.15","sys":"BG","dev":"अनुद्वेगकरं वाक्यं सत्यं प्रियहितं च यत् ।\nस्वाध्यायाभ्यसनं चैव वाङ्मयं तप उच्यते ॥","iast":"anudvegakaraṃ vākyaṃ satyaṃ priyahitaṃ ca yat |\nsvādhyāyābhyasanaṃ caiva vāṅmayaṃ tapa ucyate","en":"Speech that does not agitate, that is truthful, pleasant and beneficial, and regular study are called the austerity of speech.","why":"Before you speak, check: is it true, kind and useful?","moods":["angry","frustrated"]},{"src":"Bhagavad Gītā 17.16","sys":"BG","dev":"मनः प्रसादः सौम्यत्वं मौनमात्मविनिग्रहः ।\nभावसंशुद्धिरित्येतत्तपो मानसमुच्यते ॥","iast":"manaḥ prasādaḥ saumyatvaṃ maunamātmavinigrahaḥ |\nbhāvasaṃśuddhirityetattapo mānasamucyate","en":"Serenity of mind, gentleness, silence, self-restraint and purity of heart are called the austerity of the mind.","why":"Quiet is a strength. Practise some today.","moods":["peaceful","angry"]},{"src":"Bhagavad Gītā 18.58","sys":"BG","dev":"मच्चित्तः सर्वदुर्गाणि मत्प्रसादात्तरिष्यसि ।\nअथ चेत्त्वमहंकारान्न श्रोष्यसि विनङ्क्ष्यसि ॥","iast":"maccittaḥ sarvadurgāṇi matprasādāttariṣyasi |\natha cettvamahaṃkārānna śroṣyasi vinaṅkṣyasi","en":"With your mind on the highest you will cross all difficulties by its grace.","why":"Keep your attention on what is steady and the obstacles will shrink.","moods":["anxious","overwhelmed"]},{"src":"Bhagavad Gītā 18.66","sys":"BG","dev":"सर्वधर्मान्परित्यज्य मामेकं शरणं व्रज ।\nअहं त्वा सर्वपापेभ्यो मोक्षयिष्यामि मा शुचः ॥","iast":"sarvadharmānparityajya māmekaṃ śaraṇaṃ vraja |\nahaṃ tvā sarvapāpebhyo mokṣayiṣyāmi mā śucaḥ","en":"Let go of every way you try to carry it all, and take refuge in the one source. You will be freed from what weighs on you. Do not grieve.","why":"Lying still, you are allowed to put everything down for a while.","moods":["overwhelmed","grieving"]},{"src":"Bhagavad Gītā 18.78","sys":"BG","dev":"यत्र योगेश्वरः कृष्णो यत्र पार्थो धनुर्धरः ।\nतत्र श्रीर्विजयो भूतिर्ध्रुवा नीतिर्मतिर्मम ॥","iast":"yatra yogeśvaraḥ kṛṣṇo yatra pārtho dhanurdharaḥ |\ntatra śrīrvijayo bhūtirdhruvā nītirmatirmama","en":"Where there is the lord of yoga and the archer, there are fortune, victory, prosperity and firm wisdom. This is my conviction.","why":"Combine steady wisdom with real effort, and you can move forward.","moods":["excited","unmotivated"]},{"src":"Yoga Sūtra 1.2","sys":"YS","dev":"योगश्चित्तवृत्तिनिरोधः ॥","iast":"yogaścittavṛttinirodhaḥ","en":"Yoga is the stilling of the fluctuations of the mind.","why":"Notice the mind's movement without chasing it.","moods":["scattered","restless"]},{"src":"Yoga Sūtra 1.3","sys":"YS","dev":"तदा द्रष्टुः स्वरूपेऽवस्थानम् ॥","iast":"tadā draṣṭuḥ svarūpe'vasthānam","en":"Then the seer rests in its own true nature.","why":"When the waves settle, you can see the bottom.","moods":["peaceful"]},{"src":"Yoga Sūtra 1.12","sys":"YS","dev":"अभ्यासवैराग्याभ्यां तन्निरोधः ॥","iast":"abhyāsavairāgyābhyāṃ tannirodhaḥ","en":"The mind settles through practice and through letting go.","why":"Keep showing up. Let go of how it should feel.","moods":["restless","unmotivated"]},{"src":"Yoga Sūtra 1.13","sys":"YS","dev":"तत्र स्थितौ यत्नोऽभ्यासः ॥","iast":"tatra sthitau yatno'bhyāsaḥ","en":"Practice is the effort to remain steady in that state.","why":"Effort here means returning, not forcing.","moods":["unmotivated"]},{"src":"Yoga Sūtra 1.14","sys":"YS","dev":"स तु दीर्घकालनैरन्तर्यसत्कारासेवितो दृढभूमिः ॥","iast":"sa tu dīrghakālanairantaryasatkārāsevito dṛḍhabhūmiḥ","en":"Practice becomes firmly grounded when it is kept up for a long time, without break and with devotion.","why":"Small and regular beats big and rare.","moods":["unmotivated","frustrated"]},{"src":"Yoga Sūtra 1.20","sys":"YS","dev":"श्रद्धावीर्यस्मृतिसमाधिप्रज्ञापूर्वक इतरेषाम् ॥","iast":"śraddhāvīryasmṛtisamādhiprajñāpūrvaka itareṣām","en":"For many, steadiness comes through faith, energy, memory, absorption and insight, each building on the last.","why":"Start with a little faith and a small effort. The rest follows.","moods":["doubting"]},{"src":"Yoga Sūtra 1.21","sys":"YS","dev":"तीव्रसंवेगानामासन्नः ॥","iast":"tīvrasaṃvegānāmāsannaḥ","en":"For those whose resolve is intense, the goal is near.","why":"Use this energy. Point it at one thing.","moods":["excited","unmotivated"]},{"src":"Yoga Sūtra 1.23","sys":"YS","dev":"ईश्वरप्रणिधानाद्वा ॥","iast":"īśvarapraṇidhānādvā","en":"Or the mind settles through surrender to something greater than oneself.","why":"You are allowed to hand some of it over.","moods":["overwhelmed","anxious"]},{"src":"Yoga Sūtra 1.31","sys":"YS","dev":"दुःखदौर्मनस्याङ्गमेजयत्वश्वासप्रश्वासा विक्षेपसहभुवः ॥","iast":"duḥkhadaurmanasyāṅgamejayatvaśvāsapraśvāsā vikṣepasahabhuvaḥ","en":"Pain, despair, trembling of the body and uneven breathing accompany a distracted mind.","why":"If the breath is uneven, begin by smoothing it.","moods":["sad","anxious"]},{"src":"Yoga Sūtra 1.32","sys":"YS","dev":"तत्प्रतिषेधार्थमेकतत्त्वाभ्यासः ॥","iast":"tatpratiṣedhārthamekatattvābhyāsaḥ","en":"To prevent these distractions, practise focusing on a single principle.","why":"Choose one thing to rest on: the breath, a sound, a point.","moods":["scattered"]},{"src":"Yoga Sūtra 1.33","sys":"YS","dev":"मैत्रीकरुणामुदितोपेक्षाणां सुखदुःखपुण्यापुण्यविषयाणां भावनातश्चित्तप्रसादनम् ॥","iast":"maitrīkaruṇāmuditopekṣāṇāṃ sukhaduḥkhapuṇyāpuṇyaviṣayāṇāṃ bhāvanātaścittaprasādanam","en":"Cultivate friendliness toward the happy, compassion for the suffering, joy for the good and calm toward the faulty, and the mind becomes clear.","why":"Begin by offering that friendliness to yourself.","moods":["lonely","angry","grateful"]},{"src":"Yoga Sūtra 1.34","sys":"YS","dev":"प्रच्छर्दनविधारणाभ्यां वा प्राणस्य ॥","iast":"pracchardanavidhāraṇābhyāṃ vā prāṇasya","en":"The mind grows calm through a slow, controlled exhalation and a gentle pause of the breath.","why":"When thoughts race, begin with the breath. Make the exhale longer than the inhale.","moods":["anxious","restless"]},{"src":"Yoga Sūtra 1.36","sys":"YS","dev":"विशोका वा ज्योतिष्मती ॥","iast":"viśokā vā jyotiṣmatī","en":"Or the mind finds steadiness by turning toward the inner light that is free of sorrow.","why":"Place a hand on your heart and breathe into it for a few rounds.","moods":["sad","grieving"]},{"src":"Yoga Sūtra 1.38","sys":"YS","dev":"स्वप्ननिद्राज्ञानालम्बनं वा ॥","iast":"svapnanidrājñānālambanaṃ vā","en":"Or by resting the mind on the knowledge gained in dream and deep sleep.","why":"Sleep is also a teacher. Rest without guilt.","moods":["tired"]},{"src":"Yoga Sūtra 1.39","sys":"YS","dev":"यथाभिमतध्यानाद्वा ॥","iast":"yathābhimatadhyānādvā","en":"Or by meditating on whatever is dear to you.","why":"Hold someone or something kind in mind for a few breaths.","moods":["anxious","sad","joyful"]},{"src":"Yoga Sūtra 2.1","sys":"YS","dev":"तपःस्वाध्यायेश्वरप्रणिधानानि क्रियायोगः ॥","iast":"tapaḥsvādhyāyeśvarapraṇidhānāni kriyāyogaḥ","en":"Discipline, self-study and surrender make up the yoga of action.","why":"Do the work, learn from it, and let go of the result.","moods":["unmotivated","excited"]},{"src":"Yoga Sūtra 2.11","sys":"YS","dev":"ध्यानहेयास्तद्वृत्तयः ॥","iast":"dhyānaheyāstadvṛttayaḥ","en":"The surges of these afflictions are quieted by meditation.","why":"Sit, breathe and let the surge rise and fall.","moods":["angry","anxious"]},{"src":"Yoga Sūtra 2.16","sys":"YS","dev":"हेयं दुःखमनागतम् ॥","iast":"heyaṃ duḥkhamanāgatam","en":"Pain that has not yet come can be avoided.","why":"Most of what you are bracing for has not happened. Come back to now.","moods":["anxious"]},{"src":"Yoga Sūtra 2.28","sys":"YS","dev":"योगाङ्गानुष्ठानादशुद्धिक्षये ज्ञानदीप्तिराविवेकख्यातेः ॥","iast":"yogāṅgānuṣṭhānādaśuddhikṣaye jñānadīptirāvivekakhyāteḥ","en":"Through steady practice of the limbs of yoga, impurities fade and the light of knowledge grows.","why":"Clarity arrives gradually. Keep practising.","moods":["doubting","unmotivated"]},{"src":"Yoga Sūtra 2.32","sys":"YS","dev":"शौचसन्तोषतपःस्वाध्यायेश्वरप्रणिधानानि नियमाः ॥","iast":"śaucasantoṣatapaḥsvādhyāyeśvarapraṇidhānāni niyamāḥ","en":"Cleanliness, contentment, discipline, self-study and surrender are the observances.","why":"Pick one of these five to live by today.","moods":["grateful","unmotivated"]},{"src":"Yoga Sūtra 2.33","sys":"YS","dev":"वितर्कबाधने प्रतिपक्षभावनम् ॥","iast":"vitarkabādhane pratipakṣabhāvanam","en":"When disturbed by harmful thoughts, cultivate their opposite.","why":"Answer the harsh thought with a kind one.","moods":["angry","frustrated","doubting"]},{"src":"Yoga Sūtra 2.35","sys":"YS","dev":"अहिंसाप्रतिष्ठायां तत्सन्निधौ वैरत्यागः ॥","iast":"ahiṃsāpratiṣṭhāyāṃ tatsannidhau vairatyāgaḥ","en":"When non-harming is firmly held, hostility falls away in its presence.","why":"Gentleness toward yourself is the first step toward gentleness with others.","moods":["angry"]},{"src":"Yoga Sūtra 2.42","sys":"YS","dev":"सन्तोषादनुत्तमः सुखलाभः ॥","iast":"santoṣādanuttamaḥ sukhalābhaḥ","en":"From contentment, unsurpassed happiness is gained.","why":"Notice what is already enough, right now.","moods":["joyful","grateful"]},{"src":"Yoga Sūtra 2.46","sys":"YS","dev":"स्थिरसुखमासनम् ॥","iast":"sthirasukhamāsanam","en":"Posture should be steady and comfortable.","why":"Find the version of the pose that feels easy to stay in.","moods":["peaceful","tired","restless"]},{"src":"Yoga Sūtra 2.47","sys":"YS","dev":"प्रयत्नशैथिल्यानन्तसमापत्तिभ्याम् ॥","iast":"prayatnaśaithilyānantasamāpattibhyām","en":"Ease in a posture comes by relaxing effort and resting the attention on the boundless.","why":"Rest is part of practice. Release the effort.","moods":["tired"]},{"src":"Yoga Sūtra 2.48","sys":"YS","dev":"ततो द्वन्द्वानभिघातः ॥","iast":"tato dvandvānabhighātaḥ","en":"From that, one is no longer struck by the pairs of opposites.","why":"Heat and cold, praise and blame. You can stay level through both.","moods":["sad","frustrated","anxious"]},{"src":"Yoga Sūtra 2.49","sys":"YS","dev":"तस्मिन् सति श्वासप्रश्वासयोर्गतिविच्छेदः प्राणायामः ॥","iast":"tasmin sati śvāsapraśvāsayorgativicchedaḥ prāṇāyāmaḥ","en":"Once posture is steady, regulating the flow of inhalation and exhalation is pranayama.","why":"Settle the body, then lengthen the breath.","moods":["restless","anxious"]},{"src":"Yoga Sūtra 2.54","sys":"YS","dev":"स्वविषयासम्प्रयोगे चित्तस्य स्वरूपानुकार इवेन्द्रियाणां प्रत्याहारः ॥","iast":"svaviṣayāsamprayoge cittasya svarūpānukāra ivendriyāṇāṃ pratyāhāraḥ","en":"Withdrawing the senses means they stop engaging with their objects and follow the mind inward.","why":"Close your eyes for a few breaths and let the outside fall away.","moods":["scattered"]},{"src":"Yoga Sūtra 3.1","sys":"YS","dev":"देशबन्धश्चित्तस्य धारणा ॥","iast":"deśabandhaścittasya dhāraṇā","en":"Concentration is holding the mind in one place.","why":"Choose one point to rest on: the standing foot, or the breath.","moods":["scattered"]},{"src":"Yoga Sūtra 3.2","sys":"YS","dev":"तत्र प्रत्ययैकतानता ध्यानम् ॥","iast":"tatra pratyayaikatānatā dhyānam","en":"Meditation is an unbroken flow of attention toward that one point.","why":"Stay with one thing for a little longer than is comfortable.","moods":["scattered","peaceful"]},{"src":"Yoga Sūtra 3.10","sys":"YS","dev":"तस्य प्रशान्तवाहिता संस्कारात् ॥","iast":"tasya praśāntavāhitā saṃskārāt","en":"With practice the mind flows on in a calm, undisturbed stream.","why":"Each quiet minute makes the next one easier.","moods":["peaceful"]},{"src":"Yoga Sūtra 3.47","sys":"YS","dev":"रूपलावण्यबलवज्रसंहननत्वानि कायसम्पत् ॥","iast":"rūpalāvaṇyabalavajrasaṃhananatvāni kāyasampat","en":"Beauty, grace, strength and firmness make up the body's perfection.","why":"Move with strength and grace, and enjoy the body you have.","moods":["excited","joyful"]}];
+
+var MOODS = [
+  { id: 'anxious', label: 'Anxious', words: ['anxious','anxiety','worr','nervous','panic','afraid','scared','fear','tense','on edge','stress','dread','uneasy'] },
+  { id: 'angry', label: 'Angry', words: ['angry','anger','mad ','furious','irritat','annoy','rage','resent','fed up','snapped','livid'] },
+  { id: 'sad', label: 'Sad', words: ['sad','down','low mood','depress','cry','blue','heartbr','hopeless','empty','unhappy','gloom','miserable'] },
+  { id: 'restless', label: 'Restless', words: ['restless','fidget','jitter','agitat','antsy','impatient','cant sit','can\'t sit','buzzing','racing'] },
+  { id: 'tired', label: 'Tired', words: ['tired','exhaust','drain','sleepy','fatigue','burnt','burned','burnout','worn out','depleted','weary','no energy'] },
+  { id: 'overwhelmed', label: 'Overwhelmed', words: ['overwhelm','too much','swamped','drowning','buried','cant cope','can\'t cope','pressure','deadline','so many','too many','burden'] },
+  { id: 'lonely', label: 'Lonely', words: ['lonely','alone','isolat','left out','disconnect','homesick','unseen','nobody','no one'] },
+  { id: 'joyful', label: 'Joyful', words: ['happy','joy','cheerful','glad','delighted','wonderful','great day','good day','playful'] },
+  { id: 'doubting', label: 'Self-doubting', words: ['doubt','not good enough','unsure','insecure','impost','failure','fail','confidence','worthless','hesitant','inadequate','useless'] },
+  { id: 'scattered', label: 'Scattered', words: ['distract','scatter','unfocus','cant focus','can\'t focus','foggy','fog','wander','overthink','all over the place','concentrat'] },
+  { id: 'grateful', label: 'Grateful', words: ['grateful','thankful','blessed','appreciat','lucky'] },
+  { id: 'excited', label: 'Excited', words: ['excited','eager','thrilled','pumped','cant wait','can\'t wait','enthusias','looking forward','hyped'] },
+  { id: 'frustrated', label: 'Frustrated', words: ['frustrat','stuck','annoyed','fed up','nothing works','irritated'] },
+  { id: 'unmotivated', label: 'Unmotivated', words: ['unmotivat','lazy','bored','procrastinat','no motivation','cant start','can\'t start','apathetic','sluggish','aimless'] },
+  { id: 'grieving', label: 'Grieving', words: ['grief','grieving','loss','lost someone','mourning','passed away','bereave','died'] },
+  { id: 'peaceful', label: 'Peaceful', words: ['peaceful','calm','serene','content','at ease','relaxed','quiet','still'] }
+];
+var ENERGY_WORDS = {
+  low: ['exhaust','drained','sleepy','fatigue','low energy','no energy','lethargic','heavy','weary','worn out','tired'],
+  high: ['energetic','energized','energised','full of energy','high energy','much energy','lots of energy','lot of energy','energy to burn','want to move','pumped','hyper','wired','buzzing','restless','can\'t sit still','excited','amped'],
+  steady: ['steady energy','okay energy','balanced']
+};
+var ENERGY_LABEL = { low: 'low energy', steady: 'steady energy', high: 'high energy' };
+function moodLabel(id) { return MOODS.filter(function (m) { return m.id === id; })[0].label; }
+
+/* ---------- Helpers ---------- */
+function $(s) { return document.querySelector(s); }
+var NS = 'http://www.w3.org/2000/svg';
+function mk(tag, attrs, parent) {
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function lines(s) { return esc(s).replace(/\n/g, '<br>'); }
+function ease(u) { return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; }
+function rnd(n) { return Math.floor(Math.random() * n); }
+var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Animated stage ---------- */
+var T_MOVE = 2.0, T_HOLD = 2.4;
+var S = null, curPose = null, clock = 0, playing = !reduce, last = 0, raf = 0;
+
+function layoutPose(pose) {
+  var mn = 1e9, mx = -1e9;
+  pose.frames.forEach(function (fr) {
+    var P = fk(fr.p, pose.sc), ox = pose.anchor ? -P[pose.anchor][0] : 0;
+    for (var k in P) { var r = RAD[k] || 5; mn = Math.min(mn, P[k][0] + ox - r); mx = Math.max(mx, P[k][0] + ox + r); }
+  });
+  pose.gx = 200 - (mn + mx) / 2;
+  if (!pose.seq) pose.seq = [0, 1];
+}
+
+function mkSeg(parent, cls) {
+  return { poly: mk('polygon', { class: cls }, parent), c1: mk('circle', { class: cls }, parent), c2: mk('circle', { class: cls }, parent) };
+}
+function setSeg(sg, a, ra, b, rb) {
+  var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / len, ny = dx / len;
+  sg.poly.setAttribute('points', [a[0] + nx * ra, a[1] + ny * ra, b[0] + nx * rb, b[1] + ny * rb, b[0] - nx * rb, b[1] - ny * rb, a[0] - nx * ra, a[1] - ny * ra].map(function (n) { return n.toFixed(1); }).join(' '));
+  sg.c1.setAttribute('cx', a[0].toFixed(1)); sg.c1.setAttribute('cy', a[1].toFixed(1)); sg.c1.setAttribute('r', ra);
+  sg.c2.setAttribute('cx', b[0].toFixed(1)); sg.c2.setAttribute('cy', b[1].toFixed(1)); sg.c2.setAttribute('r', rb);
+}
+function mkLimbs(parent) {
+  return { leg: [mkSeg(parent, 'c-legs'), mkSeg(parent, 'c-legs')], foot: mkSeg(parent, 'c-skin'), arm: [mkSeg(parent, 'c-top'), mkSeg(parent, 'c-skin')], hand: mk('circle', { r: 4.6, class: 'c-skin' }, parent) };
+}
+function setLimbs(L, q, k, an, to, s, e, h) {
+  setSeg(L.leg[0], q, 8, k, 6); setSeg(L.leg[1], k, 6, an, 4.3); setSeg(L.foot, an, 4.3, to, 3.6);
+  setSeg(L.arm[0], s, 5.2, e, 4.4); setSeg(L.arm[1], e, 4.4, h, 3.6);
+  L.hand.setAttribute('cx', h[0].toFixed(1)); L.hand.setAttribute('cy', h[1].toFixed(1));
+}
+
+function buildStage(key) {
+  var pose = POSES[key]; curPose = pose;
+  if (pose.gx === undefined) layoutPose(pose);
+  var svg = $('#stage');
+  svg.innerHTML = '';
+  svg.setAttribute('data-view', pose.front ? 'front' : 'side');
+  S = {};
+  var ch = CHARS[state.char] || CHARS.asha; S.ch = ch;
+  var sty = { '--top': ch.top, '--legs': ch.legs, '--skin': ch.skin, '--hair': ch.hair, '--mat': ch.mat, '--top-far': shade(ch.top, -0.22), '--legs-far': shade(ch.legs, -0.22), '--skin-far': shade(ch.skin, -0.16) };
+  for (var sk in sty) svg.style.setProperty(sk, sty[sk]);
+  [[58, -14, 1.0, ch.leaf], [80, 8, 0.72, ch.leaf2], [342, 14, 1.0, ch.leaf], [320, -8, 0.72, ch.leaf2]].forEach(function (l) {
+    mk('path', { d: 'M0 0C-16 -26 -12 -56 0 -76C12 -56 16 -26 0 0Z', fill: l[3], transform: 'translate(' + l[0] + ' ' + G + ') rotate(' + l[1] + ') scale(' + l[2] + ')' }, svg);
+  });
+  mk('rect', { x: 36, y: G, width: 328, height: 9, rx: 4.5, class: 'mat' }, svg);
+  if (pose.prop === 'wall') S.wall = mk('rect', { x: 200, y: G - 130, width: 9, height: 139, rx: 3, class: 'prop' }, svg);
+  var far = mk('g', { class: 'far' }, svg);
+  S.F = mkLimbs(far);
+  S.torso = [0, 1, 2, 3].map(function () { return mkSeg(svg, 'c-top'); });
+  S.shBar = mkSeg(svg, 'c-top');
+  S.hipBar = mkSeg(svg, 'c-legs');
+  S.N = mkLimbs(svg);
+  S.hairA = mkSeg(svg, 'c-hair'); S.hairB = mkSeg(svg, 'c-hair');
+  S.neck = mkSeg(svg, 'c-skin');
+  S.bun = mk('circle', { r: 5, class: 'c-hair' }, svg);
+  S.hair = mk('circle', { r: ch.long ? 11.8 : 12.2, class: 'c-hair' }, svg);
+  S.face = mk('circle', { r: 9.8, class: 'c-skin' }, svg);
+  S.eyeA = mk('path', { class: 'fl' }, svg); S.eyeB = mk('path', { class: 'fl' }, svg); S.mouth = mk('path', { class: 'fl' }, svg);
+  var dots = $('#dots'); dots.innerHTML = '';
+  S.dots = pose.frames.map(function () { var i = document.createElement('i'); dots.appendChild(i); return i; });
+  S.lastCap = -1;
+}
+
+function lerpFrames(a, b, u) {
+  var o = {};
+  KEYS.forEach(function (k) { o[k] = a[k] + (b[k] - a[k]) * u; });
+  return o;
+}
+
+function render(p) {
+  var pose = curPose, P = fk(p, pose.sc);
+  var ox = pose.anchor ? -P[pose.anchor][0] : 0, bottom = -1e9;
+  for (var k in P) bottom = Math.max(bottom, P[k][1] + (RAD[k] || 5));
+  var dx = ox + pose.gx, dy = G - bottom;
+  var T = function (n) { return [P[n][0] + dx, P[n][1] + dy]; };
+  setLimbs(S.F, T('q2'), T('k2'), T('an2'), T('to2'), T('s2'), T('e2'), T('h2'));
+  setLimbs(S.N, T('q1'), T('k1'), T('an1'), T('to1'), T('s1'), T('e1'), T('h1'));
+  var fr = !!pose.front, rr = fr ? [10.5, 11, 10] : [9, 9.5, 7.5];
+  var rad = function (t) { return t < 0.5 ? rr[0] + (rr[1] - rr[0]) * 2 * t : rr[1] + (rr[2] - rr[1]) * (2 * t - 1); };
+  var hp = T('hip'), md = T('mid'), nk = T('neck');
+  var cx = 2 * md[0] - (hp[0] + nk[0]) / 2, cy = 2 * md[1] - (hp[1] + nk[1]) / 2;
+  var pts = [0, 0.25, 0.5, 0.75, 1].map(function (t) {
+    var u = 1 - t;
+    return [u * u * hp[0] + 2 * u * t * cx + t * t * nk[0], u * u * hp[1] + 2 * u * t * cy + t * t * nk[1]];
+  });
+  for (var i = 0; i < 4; i++) setSeg(S.torso[i], pts[i], rad(i / 4), pts[i + 1], rad((i + 1) / 4));
+  setSeg(S.shBar, T('s2'), 5.5, T('s1'), 5.5);
+  setSeg(S.hipBar, T('q2'), 8.5, T('q1'), 8.5);
+  var hd = T('head'), bn = T('bun');
+  setSeg(S.neck, nk, 4.2, hd, 4.2);
+  S.bun.setAttribute('cx', bn[0].toFixed(1)); S.bun.setAttribute('cy', bn[1].toFixed(1));
+  S.hair.setAttribute('cx', hd[0].toFixed(1)); S.hair.setAttribute('cy', hd[1].toFixed(1));
+  var off = fr ? vec(p.hd, -2.6) : add(vec(p.hd - 90, 2.4), vec(p.hd, -1.2));
+  S.face.setAttribute('cx', (hd[0] + off[0]).toFixed(1)); S.face.setAttribute('cy', (hd[1] + off[1]).toFixed(1));
+  var fc = [hd[0] + off[0], hd[1] + off[1]], uv = vec(p.hd, 1), rv = vec(p.hd - 90, 1);
+  var at = function (b, u, r) { return [b[0] + uv[0] * u + rv[0] * r, b[1] + uv[1] * u + rv[1] * r]; };
+  var f1 = function (a) { return a[0].toFixed(1) + ' ' + a[1].toFixed(1); };
+  var qd = function (a, c, b) { return 'M' + f1(a) + ' Q' + f1(c) + ' ' + f1(b); };
+  if (fr) {
+    var eL = at(fc, 1.5, -3.8), eR = at(fc, 1.5, 3.8), mf = at(fc, -3.9, 0);
+    S.eyeA.setAttribute('d', qd(at(eL, 0, -1.7), at(eL, -2.2, 0), at(eL, 0, 1.7)));
+    S.eyeB.setAttribute('d', qd(at(eR, 0, -1.7), at(eR, -2.2, 0), at(eR, 0, 1.7)));
+    S.mouth.setAttribute('d', qd(at(mf, 0, -2.4), at(mf, -2.4, 0), at(mf, 0, 2.4)));
+  } else {
+    var e1 = at(fc, 1.5, 4.6), ms = at(fc, -3.9, 5);
+    S.eyeA.setAttribute('d', qd(at(e1, 0, -1.5), at(e1, -2, 0), at(e1, 0, 1.5)));
+    S.eyeB.setAttribute('d', '');
+    S.mouth.setAttribute('d', qd(at(ms, 0, -1.4), at(ms, -1.6, 0.2), at(ms, 0, 1.6)));
+  }
+  var cha = S.ch, tip = function (xo) { return [hd[0] + xo, Math.min(G - 4, hd[1] + 26)]; };
+  if (cha.long) {
+    S.bun.setAttribute('r', 0);
+    if (fr) { setSeg(S.hairA, hd, 9.5, tip(-12), 5.5); setSeg(S.hairB, hd, 9.5, tip(12), 5.5); }
+    else { setSeg(S.hairA, hd, 9.5, tip(Math.cos((p.hd + 90) * R) * 14), 6); setSeg(S.hairB, hd, 0.1, hd, 0.1); }
+  } else {
+    setSeg(S.hairA, hd, 0.1, hd, 0.1); setSeg(S.hairB, hd, 0.1, hd, 0.1);
+    var qf = add(hd, vec(p.hd + (fr ? 0 : -30), 11));
+    S.bun.setAttribute('r', 5); S.bun.setAttribute('cx', qf[0].toFixed(1)); S.bun.setAttribute('cy', qf[1].toFixed(1));
+  }
+  if (S.wall) {
+    S.wall.setAttribute('x', (pose.gx + 9 * (pose.sc || 1)).toFixed(1));
+    S.wall.setAttribute('opacity', Math.min(1, Math.max(0, (p.l1t - 30) / 40)).toFixed(2));
+  }
+}
+
+function frameAt(c) {
+  var pose = curPose, n = pose.seq.length, seg = T_MOVE + T_HOLD;
+  var cyc = ((c % (n * seg)) + n * seg) % (n * seg);
+  var i = Math.floor(cyc / seg), loc = cyc - i * seg;
+  var from = pose.seq[i], to = pose.seq[(i + 1) % n];
+  if (loc < T_HOLD) return { p: pose.frames[from].p, cur: from, cap: from };
+  var u = ease((loc - T_HOLD) / T_MOVE);
+  return { p: lerpFrames(pose.frames[from].p, pose.frames[to].p, u), cur: u > 0.5 ? to : from, cap: to };
+}
+
+function paint() {
+  var f = frameAt(clock);
+  render(f.p);
+  if (f.cap !== S.lastCap) {
+    S.lastCap = f.cap;
+    $('#caption').textContent = curPose.frames[f.cap].cap;
+  }
+  S.dots.forEach(function (d, i) { d.classList.toggle('on', i === f.cur); });
+}
+
+function tick(ts) {
+  if (!last) last = ts;
+  var dt = Math.min(0.1, (ts - last) / 1000); last = ts;
+  if (playing && S) { clock += dt; paint(); }
+  raf = requestAnimationFrame(tick);
+}
+
+function setPlaying(v) {
+  playing = v;
+  var b = $('#playbtn');
+  if (b) { b.textContent = v ? 'Pause' : 'Play'; b.setAttribute('aria-label', v ? 'Pause animation' : 'Play animation'); }
+}
+
+function startPose(key) {
+  buildStage(key);
+  var n = curPose.seq.length, seg = T_MOVE + T_HOLD;
+  clock = reduce ? seg * (n - 1) + 0.01 : 0;
+  setPlaying(!reduce);
+  paint();
+  if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
+}
+
+/* ---------- Choosing a verse and a posture ---------- */
+var state = { moods: [], energy: 'steady', verse: null, pose: null, seenV: [], seenP: [], char: 'arun', charPref: 'alt' };
+var CHARS = {
+  asha: { label: 'Asha', top: '#C8323C', legs: '#B22C37', skin: '#F1C7A2', hair: '#2C3C93', mat: '#2F3F8F', long: true, leaf: '#BCCBEA', leaf2: '#92A8D8' },
+  arun: { label: 'Arun', top: '#7DA877', legs: '#2E6E78', skin: '#EFBD95', hair: '#7A4A2E', mat: '#3D6F7A', long: false, leaf: '#C3DBB8', leaf2: '#92BD8A' }
+};
+function shade(hex, f) {
+  var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { return Math.max(0, Math.min(255, Math.round(v * (1 + f)))); });
+  return '#' + c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+}
+function pickChar() {
+  state.char = Math.random() < 0.5 ? 'asha' : 'arun';
+}
+
+function weightedPick(items, weights) {
+  var total = weights.reduce(function (a, b) { return a + b; }, 0), r = Math.random() * total;
+  for (var i = 0; i < items.length; i++) { r -= weights[i]; if (r <= 0) return items[i]; }
+  return items[items.length - 1];
+}
+
+function chooseVerse() {
+  var cands = VERSES.map(function (v) {
+    var s = 0;
+    state.moods.forEach(function (m, i) { if (v.moods.indexOf(m) !== -1) s += i === 0 ? 2 : 1.6; });
+    if (!state.moods.length) s = 1;
+    return { v: v, s: s };
+  }).filter(function (c) { return c.s > 0; });
+  var fresh = cands.filter(function (c) { return state.seenV.indexOf(c.v.src) === -1; });
+  if (!fresh.length) { state.seenV = state.verse ? [state.verse.src] : []; fresh = cands.filter(function (c) { return state.seenV.indexOf(c.v.src) === -1; }); }
+  if (!fresh.length) fresh = cands;
+  var pick = weightedPick(fresh, fresh.map(function (c) { return c.s * c.s; })).v;
+  state.verse = pick; state.seenV.push(pick.src);
+}
+
+function choosePose() {
+  var keys = Object.keys(POSES);
+  var scored = keys.map(function (k) {
+    var p = POSES[k], s = 0.4;
+    state.moods.forEach(function (m, i) { if (p.m.indexOf(m) !== -1) s += i === 0 ? 2.2 : 1.8; });
+    var e = state.energy === 'steady' ? 'mid' : state.energy;
+    if (p.e.indexOf(e) !== -1) s += p.e[0] === e ? 3.4 : 2.4;
+    else if (state.energy === 'steady' && p.e.indexOf('low') !== -1 && p.e.indexOf('high') !== -1) s += 1;
+    return { k: k, s: s };
+  });
+  var recent = state.seenP.slice(-12);
+  var fresh = scored.filter(function (c) { return recent.indexOf(c.k) === -1 && c.k !== state.pose; });
+  if (!fresh.length) fresh = scored.filter(function (c) { return c.k !== state.pose; });
+  fresh.sort(function (a, b) { return b.s - a.s; });
+  var top = fresh.slice(0, 6);
+  var pick = weightedPick(top, top.map(function (c) { return c.s * c.s; })).k;
+  state.pose = pick; state.seenP.push(pick);
+  pickChar();
+}
+
+/* ---------- Rendering ---------- */
+function summaryHTML() {
+  var m = state.moods.length ? state.moods.map(moodLabel).join(' + ') : 'Any mood';
+  return 'For you: ' + esc(m) + ' <span>· ' + ENERGY_LABEL[state.energy] + '</span>';
+}
+
+function verseHTML() {
+  var v = state.verse;
+  return '<p class="eyebrow">' + esc(v.src) + '</p>' +
+    '<p class="deva" lang="sa">' + lines(v.dev) + '</p>' +
+    '<p class="iast">' + lines(v.iast) + '</p>' +
+    '<p class="meaning">' + esc(v.en) + '</p>' +
+    '<p class="why"><strong>For this moment.</strong> ' + esc(v.why) + '</p>' +
+    '<button type="button" class="btn link" data-act="verse" data-roll>Show another verse</button>';
+}
+
+function poseHTML() {
+  var pose = POSES[state.pose];
+  return '<div class="pose-a">' +
+    '<div class="stage-wrap"><svg id="stage" viewBox="0 0 400 250" role="img" aria-label="Animated figure showing ' + esc(pose.en) + '"></svg></div>' +
+    '<div class="pose-title"><h2>' + esc(pose.name) + '</h2><span>' + esc(pose.en) + '</span></div>' +
+    '<div class="caption-row"><p class="caption" id="caption"></p><button type="button" class="btn secondary sm" id="playbtn">Pause</button></div>' +
+    '<div class="dots" id="dots" aria-hidden="true"></div></div>' +
+    '<div class="pose-b"><p class="eyebrow">Your posture</p>' +
+    '<ol class="steps">' + pose.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+    '<p class="note"><b>Go gently.</b> ' + esc(pose.note) + '</p>' +
+    '<button type="button" class="btn link" data-act="pose" data-roll>Show another posture</button></div>';
+}
+
+function flash(card) { card.classList.remove('enter'); void card.offsetWidth; card.classList.add('enter'); }
+
+function fitReading() {
+  var p = document.querySelector('.right'); if (!p) return;
+  p.style.setProperty('--vs', 1); p.classList.remove('tight');
+  if (!window.matchMedia('(min-width: 1000px) and (min-height: 600px)').matches) return;
+  var steps = [1, 0.93, 0.86, 0.8, 0.74, 0.68, 0.62, 0.56];
+  for (var pass = 0; pass < 2; pass++) {
+    for (var i = 0; i < steps.length; i++) { p.style.setProperty('--vs', steps[i]); if (p.scrollHeight <= p.clientHeight + 1) return; }
+    p.classList.add('tight');
+  }
+}
+window.addEventListener('resize', fitReading);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitReading);
+function renderVerse() { var c = $('#verse-card'); c.innerHTML = verseHTML(); flash(c); rollAll(c); fitReading(); }
+function renderPose() {
+  var c = $('#pose-card'); c.innerHTML = poseHTML(); flash(c); rollAll(c);
+  fitReading();
+  startPose(state.pose); fitReading();
+  $('#playbtn').addEventListener('click', function () { setPlaying(!playing); });
+}
+
+function renderAll() {
+  $('#results').innerHTML =
+    '<div class="result-head"><h2 class="summary" id="summary"></h2><button type="button" class="btn secondary" data-act="both" data-roll>Show me another verse and posture</button></div>' +
+    '<div class="result"><article class="verse" id="verse-card"></article><article class="card-sand" id="pose-card"></article></div>';
+  $('#summary').innerHTML = summaryHTML();
+  rollAll($('#results'));
+  renderVerse(); renderPose();
+}
+
+function refreshControls() {
+  document.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', state.moods.indexOf(c.dataset.id) !== -1 ? 'true' : 'false'); });
+  document.querySelectorAll('#seg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.e === state.energy ? 'true' : 'false'); });
+  var s = $('#summary'); if (s) s.innerHTML = summaryHTML();
+  var h = state.moods.concat([state.energy]).join('-');
+  if (location.hash.slice(1) !== h) { try { location.hash = h; } catch (e) {} }
+}
+
+function applySelection(moods, energy, scroll) {
+  state.moods = moods.slice(0, 2); state.energy = energy; state.seenV = [];
+  chooseVerse(); choosePose();
+  if (!$('#verse-card')) renderAll(); else { renderVerse(); renderPose(); if (window.Snd) Snd.chime(); }
+  refreshControls();
+}
+
+/* ---------- Free text ---------- */
+function parseText(text) {
+  var t = ' ' + text.toLowerCase().replace(/[’]/g, "'") + ' ';
+  var scored = MOODS.map(function (m) {
+    var s = 0;
+    m.words.forEach(function (w) { if (t.indexOf(w) !== -1) s += 1 + w.length / 20; });
+    return { id: m.id, s: s };
+  }).filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; });
+  var energy = null, best = 0;
+  ['low', 'high', 'steady'].forEach(function (e) {
+    var s = 0; ENERGY_WORDS[e].forEach(function (w) { if (t.indexOf(w) !== -1) s += 1 + w.length / 20; });
+    if (s > best) { best = s; energy = e; }
+  });
+  return { moods: scored.slice(0, 2).map(function (x) { return x.id; }), energy: energy };
+}
+
+$('#ask').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var text = $('#feeling').value.trim();
+  if (!text) { $('#hint').textContent = 'Write a few words, or pick a mood below.'; return; }
+  var r = parseText(text);
+  if (!r.moods.length && !r.energy) { $('#hint').textContent = 'I could not pick out a mood from that. Choose the ones closest to how you feel.'; return; }
+  var moods = r.moods.length ? r.moods : state.moods, energy = r.energy || state.energy;
+  var msg = 'This sounds like: ' + (r.moods.length ? r.moods.map(moodLabel).join(' + ').toLowerCase() : 'no specific mood') + ', with ' + ENERGY_LABEL[energy] + '. Not quite right? Adjust below.';
+  $('#hint').textContent = msg;
+  applySelection(moods, energy, true);
+});
+
+/* ---------- Controls ---------- */
+function buildControls() {
+  $('#chips').innerHTML = MOODS.map(function (m) {
+    return '<li><button type="button" class="chip tile" data-id="' + m.id + '" aria-pressed="false">' + esc(m.label) + '</button></li>';
+  }).join('');
+  $('#chips').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip'); if (!b) return;
+    $('#hint').textContent = '';
+    var id = b.dataset.id, moods = state.moods.slice(), i = moods.indexOf(id);
+    if (i !== -1) moods.splice(i, 1); else { moods.push(id); if (moods.length > 2) moods.shift(); }
+    applySelection(moods, state.energy, true);
+  });
+  $('#seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    state.energy = b.dataset.e; choosePose(); renderPose(); refreshControls();
+  });
+  $('#results').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var act = b.dataset.act;
+    if (act === 'verse') { chooseVerse(); renderVerse(); }
+    else if (act === 'pose') { choosePose(); renderPose(); }
+    else { chooseVerse(); choosePose(); renderVerse(); renderPose(); }
+  });
+}
+
+function readHash() {
+  var toks = location.hash.slice(1).split('-').filter(Boolean), moods = [], energy = null;
+  toks.forEach(function (t) {
+    if (t === 'low' || t === 'steady' || t === 'high') energy = t;
+    else if (MOODS.some(function (m) { return m.id === t; }) && moods.length < 2) moods.push(t);
+  });
+  return (moods.length || energy) ? { moods: moods, energy: energy || 'steady' } : null;
+}
+
+window.addEventListener('hashchange', function () {
+  var h = readHash();
+  if (h && (h.moods.join() !== state.moods.join() || h.energy !== state.energy)) applySelection(h.moods, h.energy, false);
+});
+
+buildControls();
+$('#count').textContent = 'Verses and postures chosen to match you, never the same twice in a row.';
+var start = readHash() || { moods: ['tired', 'excited'], energy: 'low' };
+applySelection(start.moods, start.energy, false);
+
+
+/* ---------- Forest scene (generated, seeded) ---------- */
+function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function pinePath(x, base, h, w, r) {
+  var top = base - h, n = 6 + Math.floor(r() * 3), R = [], i, t, y, hw;
+  for (i = 1; i <= n; i++) { t = i / n; y = top + h * t * 0.94; hw = (w / 2) * (0.16 + 0.84 * t) * (0.88 + r() * 0.24); R.push([hw, y]); }
+  var d = 'M' + x.toFixed(1) + ' ' + top.toFixed(1), tw = Math.max(2, w * 0.035);
+  for (i = 0; i < n; i++) { d += 'L' + (x + R[i][0]).toFixed(1) + ' ' + R[i][1].toFixed(1); if (i < n - 1) d += 'L' + (x + R[i][0] * 0.46).toFixed(1) + ' ' + (R[i][1] - h * 0.022).toFixed(1); }
+  d += 'L' + (x + tw) + ' ' + (R[n - 1][1]).toFixed(1) + 'L' + (x + tw) + ' ' + (base + 6) + 'L' + (x - tw) + ' ' + (base + 6) + 'L' + (x - tw) + ' ' + (R[n - 1][1]).toFixed(1);
+  for (i = n - 1; i >= 0; i--) { if (i < n - 1) d += 'L' + (x - R[i][0] * 0.46).toFixed(1) + ' ' + (R[i][1] - h * 0.022).toFixed(1); d += 'L' + (x - R[i][0]).toFixed(1) + ' ' + R[i][1].toFixed(1); }
+  return d + 'Z';
+}
+function hillPath(base, amp, r) {
+  var d = 'M-40 900L-40 ' + base, x;
+  for (x = -40; x <= 1640; x += 160) d += 'Q' + (x + 80) + ' ' + (base - amp * (0.4 + r())) + ' ' + (x + 160) + ' ' + (base + (r() - 0.5) * amp * 0.5);
+  return d + 'L1640 900Z';
+}
+var FOREST = { groups: [] };
+function buildForest() {
+  var svg = $('#forest'), rays = $('#rays'), trees = $('#trees'), r = rng(2026), i;
+  /* soft light shafts from upper right */
+  [[1020, 90, 560, 270], [1180, 120, 880, 560], [860, 70, 360, 170], [1340, 90, 1120, 820]].forEach(function (q) {
+    mk('polygon', { class: 'ray', points: q[0] + ',-60 ' + (q[0] + q[1]) + ',-60 ' + (q[2] + q[1] * 1.4) + ',900 ' + q[2] + ',900', opacity: 0.6 }, rays);
+  });
+  var layers = [
+    { c: 'l1', n: 30, hmin: 150, hmax: 240, wmin: 56, wmax: 92, base: 560, amp: 26, blur: 'b2', sw: 'sw1', px: 6 },
+    { c: 'l2', n: 20, hmin: 230, hmax: 340, wmin: 90, wmax: 130, base: 640, amp: 34, blur: 'b1', sw: 'sw2', px: 12 },
+    { c: 'l3', n: 13, hmin: 340, hmax: 500, wmin: 130, wmax: 190, base: 730, amp: 40, blur: null, sw: 'sw3', px: 20 },
+    { c: 'l4', n: 8, hmin: 560, hmax: 800, wmin: 190, wmax: 260, base: 830, amp: 30, blur: null, sw: 'sw4', px: 32, edges: true }
+  ];
+  layers.forEach(function (L, li) {
+    var out = mk('g', { class: 'lyr', 'data-px': L.px }, trees);
+    var g = mk('g', { class: L.sw }, out);
+    if (L.blur) g.setAttribute('filter', 'url(#' + L.blur + ')');
+    var d = hillPath(L.base, L.amp, r);
+    for (i = 0; i < L.n; i++) {
+      var x = L.edges ? (i % 2 ? 40 + r() * 360 : 1200 + r() * 360) : -20 + (1640 / L.n) * i + r() * (1640 / L.n);
+      var h = L.hmin + r() * (L.hmax - L.hmin), w = L.wmin + r() * (L.wmax - L.wmin);
+      d += pinePath(x, L.base + 10 + r() * 24, h, w, r);
+    }
+    mk('path', { class: L.c, d: d }, g);
+    FOREST.groups.push(out);
+    if (li < 3) {
+      var m = mk('ellipse', { class: 'mist', cx: 260 + li * 480 + r() * 200, cy: L.base - 40, rx: 520, ry: 54 + li * 12, filter: 'url(#b40)', opacity: 0.5 - li * 0.06 }, trees);
+    }
+  });
+  /* nearest trunks framing both edges, with ferns on the ground */
+  var near = mk('g', { class: 'lyr', 'data-px': 52 }, trees), ng = mk('g', { class: 'sw4' }, near), nd = 'M-40 900L-40 868Q200 842 520 872T1100 866T1640 860L1640 900Z';
+  [[-10, 62], [92, 40], [1500, 70], [1590, 46], [1388, 30]].forEach(function (t) {
+    nd += 'M' + t[0] + ' -20L' + (t[0] + t[1]) + ' -20L' + (t[0] + t[1] * 0.86) + ' 900L' + (t[0] + t[1] * 0.1) + ' 900Z';
+  });
+  for (i = 0; i < 26; i++) {
+    var fx = r() * 1600, fh = 40 + r() * 70, fl = r() < 0.5 ? -1 : 1;
+    nd += 'M' + fx.toFixed(0) + ' 900Q' + (fx + fl * fh * 0.5).toFixed(0) + ' ' + (900 - fh * 0.9).toFixed(0) + ' ' + (fx + fl * fh).toFixed(0) + ' ' + (900 - fh * 0.5).toFixed(0) + 'Q' + (fx + fl * fh * 0.4).toFixed(0) + ' ' + (900 - fh * 0.55).toFixed(0) + ' ' + (fx + 7) + ' 900Z';
+  }
+  mk('path', { class: 'l5', d: nd }, ng);
+  FOREST.groups.push(near);
+}
+buildForest();
+(function () {
+  if (reduce) return;
+  var tx = 0, ty = 0, cx = 0, cy = 0, run = false;
+  function step() {
+    cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
+    FOREST.groups.forEach(function (g) { var k = +g.getAttribute('data-px'); g.setAttribute('transform', 'translate(' + (cx * k).toFixed(2) + ' ' + (cy * k * 0.3).toFixed(2) + ')'); });
+    if (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) requestAnimationFrame(step); else run = false;
+  }
+  window.addEventListener('pointermove', function (e) { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; if (!run) { run = true; requestAnimationFrame(step); } }, { passive: true });
+})();
+
+/* drifting motes: pollen by day, fireflies at night */
+(function () {
+  var cv = $('#motes'), c = cv.getContext('2d'), P = [], W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), col = '205,164,72', tick = 0, r = rng(7);
+  function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  size(); window.addEventListener('resize', size);
+  for (var i = 0; i < 46; i++) P.push({ x: r() * 1, y: r(), s: 0.8 + r() * 2.2, v: 4 + r() * 10, a: r() * 6.28, f: 0.4 + r() * 1.1, d: r() * 6.28 });
+  var last = 0;
+  function frame(t) {
+    var dt = Math.min(0.05, (t - last) / 1000 || 0); last = t; tick += dt;
+    if (tick > 1 || tick === dt) { var v = getComputedStyle(document.documentElement).getPropertyValue('--mote').trim(); if (v) col = v; tick = 0.0001; }
+    c.clearRect(0, 0, W, H);
+    P.forEach(function (p) {
+      if (!reduce) { p.a += dt * 0.35; p.y -= (p.v * dt) / H; p.x += (Math.cos(p.a) * 6 * dt) / W; if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); } }
+      var tw = 0.35 + 0.65 * Math.abs(Math.sin(t / 1000 * p.f + p.d)), x = p.x * W, y = p.y * H;
+      var g = c.createRadialGradient(x, y, 0, x, y, p.s * 5);
+      g.addColorStop(0, 'rgba(' + col + ',' + (0.5 * tw).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, p.s * 5, 0, 6.2832); c.fill();
+    });
+    if (!document.hidden) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { last = 0; requestAnimationFrame(frame); } });
+})();
+
+/* ---------- Meditative sound: synthesised in the browser (drone pad, soft chimes, wind, distant birds) ---------- */
+var Snd = (function () {
+  var ctx, master, bus, noteTimer, birdTimer, chordTimer, voices = [], started = false, playing = false, wantOn = true;
+  var CHORDS = [[110, 164.81, 220, 246.94, 329.63], [98, 146.83, 196, 246.94, 293.66], [87.31, 130.81, 174.61, 220, 261.63], [110, 164.81, 220, 277.18, 329.63]];
+  var SCALE = [440, 493.88, 554.37, 659.25, 739.99, 880], ci = 0;
+  try { if (localStorage.getItem('sthira-sound') === 'off') wantOn = false; } catch (e) {}
+  function reverb(c) {
+    var len = Math.floor(c.sampleRate * 3.4), b = c.createBuffer(2, len, c.sampleRate);
+    for (var ch = 0; ch < 2; ch++) { var d = b.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.7); }
+    var cv = c.createConvolver(); cv.buffer = b; return cv;
+  }
+  function ui() {
+    var b = $('#snd'); if (!b) return;
+    b.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    $('#snd-t').textContent = playing ? 'Sound on' : (wantOn && !started ? 'Sound' : 'Sound off');
+    b.setAttribute('aria-label', playing ? 'Turn meditative sound off' : 'Turn meditative sound on');
+  }
+  function build() {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    var rv = reverb(ctx), wet = ctx.createGain(), dry = ctx.createGain(); wet.gain.value = 0.6; dry.gain.value = 0.55;
+    rv.connect(wet); wet.connect(master); dry.connect(master);
+    bus = ctx.createGain(); bus.connect(dry); bus.connect(rv);
+    /* pad: five soft voices that breathe */
+    CHORDS[0].forEach(function (f, i) {
+      var g = ctx.createGain(), lp = ctx.createBiquadFilter(), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), lfo = ctx.createOscillator(), ld = ctx.createGain();
+      lp.type = 'lowpass'; lp.frequency.value = 700 + i * 90; g.gain.value = 0.05;
+      o1.type = 'sine'; o2.type = 'triangle'; o1.frequency.value = f; o2.frequency.value = f; o2.detune.value = 5 + i * 1.5; o1.detune.value = -4;
+      lfo.frequency.value = 0.04 + i * 0.013; ld.gain.value = 0.03; lfo.connect(ld); ld.connect(g.gain);
+      o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(bus); o1.start(); o2.start(); lfo.start();
+      voices.push([o1, o2]);
+    });
+    /* wind: slow, filtered noise */
+    var nb = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), nd = nb.getChannelData(0), last = 0;
+    for (var i = 0; i < nd.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; nd[i] = last * 3.2; }
+    var ns = ctx.createBufferSource(); ns.buffer = nb; ns.loop = true;
+    var bp = ctx.createBiquadFilter(), wg = ctx.createGain(), wl = ctx.createOscillator(), wd = ctx.createGain(), fl = ctx.createOscillator(), fd = ctx.createGain();
+    bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 0.7; wg.gain.value = 0.07;
+    wl.frequency.value = 0.07; wd.gain.value = 0.045; wl.connect(wd); wd.connect(wg.gain);
+    fl.frequency.value = 0.05; fd.gain.value = 260; fl.connect(fd); fd.connect(bp.frequency);
+    ns.connect(bp); bp.connect(wg); wg.connect(dry); wg.connect(rv); ns.start(); wl.start(); fl.start();
+    started = true; schedule(); return true;
+  }
+  function chime(vol) {
+    if (!ctx || !playing) return;
+    var f = SCALE[Math.floor(Math.random() * SCALE.length)], t = ctx.currentTime, v = vol || 0.07;
+    [[1, 1], [2.003, 0.22], [3.01, 0.08]].forEach(function (p) {
+      var o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f * p[0];
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * p[1], t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 5.5 / p[0] + 1);
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + 7);
+    });
+  }
+  function bird() {
+    if (!ctx || !playing) return;
+    var t = ctx.currentTime, base = 2300 + Math.random() * 1800, n = 2 + Math.floor(Math.random() * 3), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    if (pan) { pan.pan.value = Math.random() * 1.6 - 0.8; pan.connect(bus); }
+    for (var i = 0; i < n; i++) {
+      var o = ctx.createOscillator(), g = ctx.createGain(), s = t + i * 0.16; o.type = 'sine';
+      o.frequency.setValueAtTime(base, s); o.frequency.exponentialRampToValueAtTime(base * (1.15 + Math.random() * 0.35), s + 0.1);
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.012, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.13);
+      o.connect(g); g.connect(pan || bus); o.start(s); o.stop(s + 0.16);
+    }
+  }
+  function schedule() {
+    clearTimeout(noteTimer); clearTimeout(birdTimer); clearInterval(chordTimer);
+    (function n() { chime(); noteTimer = setTimeout(n, 4500 + Math.random() * 6500); })();
+    (function b() { bird(); birdTimer = setTimeout(b, 6000 + Math.random() * 11000); })();
+    chordTimer = setInterval(function () {
+      if (!playing) return; ci = (ci + 1) % CHORDS.length;
+      voices.forEach(function (v, i) { v.forEach(function (o) { o.frequency.setTargetAtTime(CHORDS[ci][i], ctx.currentTime, 4); }); });
+    }, 26000);
+  }
+  function fade(to, s) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(to, ctx.currentTime, s); }
+  function on() {
+    if (!started && !build()) return;
+    ctx.resume(); playing = true; wantOn = true; fade(0.55, 1.6); ui();
+    try { localStorage.setItem('sthira-sound', 'on'); } catch (e) {}
+  }
+  function off(persist) {
+    playing = false; if (persist) wantOn = false; ui();
+    if (ctx) { fade(0, 0.4); setTimeout(function () { if (!playing && ctx) ctx.suspend(); }, 1600); }
+    if (persist) { try { localStorage.setItem('sthira-sound', 'off'); } catch (e) {} }
+  }
+  /* browsers block sound until the first tap or key, so the music begins with your first interaction unless you muted it before */
+  function first(e) {
+    if (e.target && e.target.closest && e.target.closest('#snd')) { cleanup(); return; }
+    cleanup(); if (wantOn) on();
+  }
+  function cleanup() { document.removeEventListener('pointerdown', first, true); document.removeEventListener('keydown', first, true); }
+  document.addEventListener('pointerdown', first, true); document.addEventListener('keydown', first, true);
+  document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (playing) ctx.resume(); });
+  ui();
+  return { toggle: function () { if (playing) off(true); else on(); }, chime: function () { chime(0.05); }, state: function () { return { started: started, playing: playing, ctx: ctx && ctx.state }; } };
+})();
+$('#snd').addEventListener('click', function () { Snd.toggle(); });
+
+/* ---------- Motion and interface layer: letter-roll, reveals, directional tile, arcs, painted text, nav ---------- */
+document.documentElement.classList.add('js');
+var fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+function splitChars(el, wrapCls) {
+  if (el.dataset.split) return;
+  var t = el.textContent; el.setAttribute('aria-label', t);
+  var i = 0, out = t.split(/(\s+)/).map(function (w) {
+    if (!w) return '';
+    if (/^\s+$/.test(w)) return ' ';
+    return '<span class="w" aria-hidden="true">' + w.split('').map(function (c) { return '<span class="ch" style="--char:' + (i++) + '">' + esc(c) + '</span>'; }).join('') + '</span>';
+  }).join('');
+  el.innerHTML = wrapCls ? '<span class="' + wrapCls + '">' + out + '</span>' : out;
+  el.dataset.split = '1';
+}
+function rollAll(root) {
+  if (reduce) return;
+  (root || document).querySelectorAll('[data-roll]:not([data-split])').forEach(function (el) { splitChars(el, 'rt'); });
+}
+rollAll(document);
+
+/* letters roll up, born gold, settling to ink */
+var rvEls = [].slice.call(document.querySelectorAll('[data-reveal]'));
+if (!reduce) rvEls.forEach(function (el) { splitChars(el); el.classList.add('rv'); });
+function showIn(el) { el.classList.add('is-in'); }
+var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+  es.forEach(function (e) { if (e.isIntersecting) { showIn(e.target); io.unobserve(e.target); } });
+}, { threshold: 0.2 }) : null;
+function startReveals() {
+  document.querySelectorAll('.rise').forEach(function (el) { showIn(el); });
+  rvEls.forEach(function (el) { if (el.closest('.hero')) showIn(el); else if (io) io.observe(el); else showIn(el); });
+}
+if (reduce) document.querySelectorAll('.rise').forEach(function (el) { el.classList.add('is-in'); }); else setTimeout(startReveals, 300);
+
+/* directional gold tile: fills from whichever edge the pointer entered */
+function tileOf(e) { return e.target.closest && e.target.closest('.tile'); }
+document.addEventListener('mouseover', function (e) {
+  var t = tileOf(e); if (!t || !fine.matches || reduce) return;
+  if (e.relatedTarget && t.contains(e.relatedTarget)) return;
+  var r = t.getBoundingClientRect();
+  t.classList.add('snap'); t.style.setProperty('--ty', e.clientY < r.top + r.height / 2 ? '-101%' : '101%');
+  void t.offsetWidth; t.classList.remove('snap'); t.classList.add('on');
+});
+document.addEventListener('mouseout', function (e) {
+  var t = tileOf(e); if (!t || !t.classList.contains('on')) return;
+  if (e.relatedTarget && t.contains(e.relatedTarget)) return;
+  var r = t.getBoundingClientRect();
+  t.style.setProperty('--ty', e.clientY < r.top + r.height / 2 ? '-101%' : '101%'); t.classList.remove('on');
+});
+
+/* arc joins: the next section's colour rises as a curve while you scroll */
+var arcs = [].slice.call(document.querySelectorAll('[data-arc]')).map(function (el) { return { el: el, p: el.querySelector('path'), v: -1 }; });
+function paintArcs() {
+  var vh = window.innerHeight;
+  arcs.forEach(function (a) {
+    var r = a.el.getBoundingClientRect(), p = reduce ? 1 : Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.62)));
+    if (Math.abs(p - a.v) < 0.002) return; a.v = p;
+    var c = 100 - 100 * p, e = c + 34 * p;
+    a.p.setAttribute('d', 'M0 100V' + e.toFixed(1) + 'Q50 ' + (c - (e - c)).toFixed(1) + ' 100 ' + e.toFixed(1) + 'V100Z');
+  });
+}
+
+/* scroll-painted statement while the section is pinned */
+var paintEl = $('#paint'), paintWords = [];
+if (paintEl && !reduce) {
+  var words = paintEl.textContent.split(' ');
+  paintEl.setAttribute('aria-label', paintEl.textContent);
+  paintEl.innerHTML = words.map(function (w) { return '<span class="w" aria-hidden="true" style="--a:.2">' + esc(w) + '</span>'; }).join(' ');
+  paintWords = [].slice.call(paintEl.querySelectorAll('.w'));
+}
+function paintText() {
+  if (!paintWords.length) return;
+  var sec = $('#statement'), r = sec.getBoundingClientRect(), total = sec.offsetHeight - window.innerHeight;
+  var p = Math.max(0, Math.min(1, (-r.top + window.innerHeight * 0.1) / (total * 0.8)));
+  paintWords.forEach(function (w, i) {
+    var u = Math.max(0, Math.min(1, p * (paintWords.length + 1) - i));
+    w.style.setProperty('--a', (0.2 + 0.8 * u).toFixed(2));
+  });
+}
+
+/* floating pill nav: opens, hides on scroll-down, scrolls to sections */
+var nav = $('#nav'), toggle = $('#nav-toggle'), lastY = window.scrollY;
+function navOpen(v) {
+  nav.dataset.nav = v ? 'open' : 'closed';
+  toggle.setAttribute('aria-expanded', v ? 'true' : 'false'); toggle.setAttribute('aria-label', v ? 'Close notes' : 'Open notes');
+  [].forEach.call(nav.querySelectorAll('.cn-item'), function (li, i) { li.style.transitionDelay = v ? (i * 0.06) + 's' : '0s'; });
+}
+toggle.addEventListener('click', function () { navOpen(nav.dataset.nav !== 'open'); });
+$('#nav-dim').addEventListener('click', function () { navOpen(false); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') navOpen(false); });
+document.addEventListener('click', function (e) {
+  var g = e.target.closest('[data-go]'); if (!g) return;
+  var id = g.dataset.go, t = id === 'top' ? document.body : document.getElementById(id);
+  navOpen(false);
+  if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: id === 'top' ? 'start' : (id === 'pose-card' ? 'center' : 'start') });
+});
+$('#skip').addEventListener('click', function (e) { e.preventDefault(); $('#feeling').focus(); });
+function onScroll() {
+  var y = window.scrollY;
+  nav.dataset.navScroll = (y > 600 && y > lastY + 4 && nav.dataset.nav !== 'open') ? 'hidden' : (y < lastY - 8 || y <= 600 ? '' : nav.dataset.navScroll);
+  lastY = y; paintArcs(); paintText();
+}
+var ticking = false;
+window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; onScroll(); }); } }, { passive: true });
+window.addEventListener('resize', onScroll);
+onScroll();
+</script>
