@@ -50,12 +50,15 @@ h1, h2, h3, h4 { font-weight: 400; text-wrap: balance; }
 .eyebrow { font-size: var(--text-small); letter-spacing: .08em; text-transform: uppercase; color: var(--fg-2); }
 
 /* ---------- Forest backdrop ---------- */
-.forest { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 62%, var(--f1) 100%); }
+.forest { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; transform: translateZ(0); backface-visibility: hidden; contain: strict; overflow: hidden; background: linear-gradient(180deg, var(--sky-a) 0%, var(--sky-b) 62%, var(--f1) 100%); }
 .forest svg, .forest canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .forest .lyr { will-change: transform; }
 .forest .l1 { fill: var(--f1); } .forest .l2 { fill: var(--f2); } .forest .l3 { fill: var(--f3); } .forest .l4 { fill: var(--f4); } .forest .l5 { fill: var(--f5); }
 .forest .mist { fill: var(--mist); }
 .forest .ray { fill: url(#rayg); mix-blend-mode: soft-light; }
+/* phones: no blend mode or parallax, which repaint the whole backdrop and flicker */
+@media (hover: none) { .forest .ray { mix-blend-mode: normal; opacity: .55; } }
+#reading { scroll-margin-top: 4.5rem; }
 @media (prefers-reduced-motion: no-preference) {
   .forest .sw1 { animation: sway 17s ease-in-out infinite; } .forest .sw2 { animation: sway 13s ease-in-out infinite reverse; }
   .forest .sw3 { animation: sway 11s ease-in-out infinite; } .forest .sw4 { animation: sway 9s ease-in-out infinite reverse; }
@@ -1078,11 +1081,18 @@ function refreshControls() {
   if (state.touched && location.hash.slice(1) !== h) { try { history.replaceState(null, '', '#' + h); } catch (e) {} }
 }
 
+/* on the stacked (phone) layout, bring the verse and posture into view */
+function toReading() {
+  if (!window.matchMedia('(max-width: 999px), (max-height: 599px)').matches) return;
+  var el = $('#reading'); if (!el) return;
+  setTimeout(function () { el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }, 120);
+}
 function applySelection(moods, energy, scroll) {
   state.moods = moods.slice(0, 2); state.energy = energy; state.seenV = [];
   chooseVerse(); choosePose();
   if (!$('#verse-card')) renderAll(); else { renderVerse(); renderPose(); if (window.Snd) Snd.chime(); }
   refreshControls();
+  if (scroll === 'go') toReading();
 }
 
 /* ---------- Free text ---------- */
@@ -1111,7 +1121,7 @@ $('#ask').addEventListener('submit', function (e) {
   var moods = r.moods.length ? r.moods : state.moods, energy = r.energy || state.energy;
   var msg = 'This sounds like: ' + (r.moods.length ? r.moods.map(moodLabel).join(' + ').toLowerCase() : 'no specific mood') + ', with ' + ENERGY_LABEL[energy] + '. Not quite right? Adjust below.';
   $('#hint').textContent = msg;
-  applySelection(moods, energy, true);
+  applySelection(moods, energy, 'go');
 });
 
 /* ---------- Controls ---------- */
@@ -1128,7 +1138,7 @@ function buildControls() {
   });
   $('#seg').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    state.touched = true; state.energy = b.dataset.e; choosePose(); renderPose(); refreshControls();
+    state.touched = true; state.energy = b.dataset.e; choosePose(); renderPose(); refreshControls(); toReading();
   });
   $('#results').addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
@@ -1230,14 +1240,16 @@ buildForest();
     FOREST.groups.forEach(function (g) { var k = +g.getAttribute('data-px'); g.setAttribute('transform', 'translate(' + (cx * k).toFixed(2) + ' ' + (cy * k * 0.3).toFixed(2) + ')'); });
     if (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) requestAnimationFrame(step); else run = false;
   }
-  window.addEventListener('pointermove', function (e) { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; if (!run) { run = true; requestAnimationFrame(step); } }, { passive: true });
+  window.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; if (!run) { run = true; requestAnimationFrame(step); } }, { passive: true });
 })();
 
 /* drifting motes: pollen by day, fireflies at night */
 (function () {
   var cv = $('#motes'), c = cv.getContext('2d'), P = [], W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), col = '205,164,72', tick = 0, r = rng(7);
-  function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0); }
-  size(); window.addEventListener('resize', size);
+  function size() { W = innerWidth; H = Math.max(innerHeight, screen.height || 0); cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  size();
+  /* only resize when the width changes: the mobile address bar changes the height while scrolling and would wipe the canvas */
+  var lastW = innerWidth; window.addEventListener('resize', function () { if (innerWidth !== lastW) { lastW = innerWidth; size(); } });
   for (var i = 0; i < 46; i++) P.push({ x: r() * 1, y: r(), s: 0.8 + r() * 2.2, v: 4 + r() * 10, a: r() * 6.28, f: 0.4 + r() * 1.1, d: r() * 6.28 });
   var last = 0;
   function frame(t) {
