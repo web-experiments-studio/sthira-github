@@ -152,6 +152,15 @@ h1, h2, h3, h4 { font-weight: 400; text-wrap: balance; }
 .card-sand { background: var(--sand); color: var(--ink); --line: color-mix(in srgb, var(--ink) 30%, transparent); --fg: var(--ink); --bg: var(--sand); --fg-2: color-mix(in srgb, var(--ink) 62%, transparent);
   border-radius: var(--r-m); padding: clamp(.7rem, 1.6vh, 1.1rem); display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(.8rem, 1.5vw, 1.4rem); min-width: 0; }
 @media (max-width: 620px) { .card-sand { grid-template-columns: minmax(0, 1fr); } }
+.seq { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; }
+.seqbtn { display: flex; flex-direction: column; gap: .15rem; min-width: 0; padding: .45em .55em; border: 1px solid var(--line); border-radius: var(--r-s); line-height: 1.15; font-size: var(--text-small); transition: background-color .25s, color .25s, border-color .25s; }
+.seqbtn small { font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seqbtn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) { .seqbtn:hover { border-color: var(--fg); } }
+.seqbtn.on { background: var(--gold-deep); border-color: var(--gold-deep); color: var(--cream); }
+.seqbtn.on small { color: inherit; opacity: .85; }
+.links { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+@media (max-width: 620px) { .seq { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .pose-a, .pose-b { display: flex; flex-direction: column; gap: clamp(.4rem, 1vh, .7rem); min-width: 0; }
 .stage-wrap { position: relative; overflow: hidden; border-radius: var(--r-s); background: color-mix(in srgb, var(--sand), var(--ink) 6%); }
 .stage-wrap::before { content: ""; position: absolute; width: 62%; aspect-ratio: 1; border-radius: 50%; background: var(--halo); left: 19%; top: -6%; }
@@ -187,7 +196,9 @@ h1, h2, h3, h4 { font-weight: 400; text-wrap: balance; }
   .meaning { font-size: calc(clamp(1rem, 2.4vh, 1.2rem) * var(--vs, 1)); }
   .why { padding-top: .35rem; }
   .card-sand { padding: .6rem; }
-  #stage { max-height: 21vh; }
+  #stage { max-height: 15vh; }
+  .seqbtn { padding: .28em .5em; } .seqbtn small { font-size: .6rem; }
+  .card-sand { gap: .5rem 1rem; }
   .steps li { padding-block: .32em; }
   .pose-a, .pose-b { gap: .3rem; }
   .caption { min-height: 3.9em; }
@@ -313,7 +324,7 @@ h1, h2, h3, h4 { font-weight: 400; text-wrap: balance; }
     </div>
   </section>
 
-  <section class="right t-deep" id="reading" aria-label="Your verse and posture">
+  <section class="right t-deep" id="reading" aria-label="Your verse and sequence of postures">
     <div id="results" aria-live="polite"></div>
   </section>
 </main>
@@ -977,7 +988,7 @@ function startPose(key) {
 }
 
 /* ---------- Choosing a verse and a posture ---------- */
-var state = { touched: false, moods: [], energy: 'steady', verse: null, pose: null, seenV: [], seenP: [], char: 'arun', charPref: 'alt', uMood: false, uEnergy: false };
+var state = { touched: false, moods: [], energy: 'steady', verse: null, pose: null, seenV: [], seenP: [], seq: [], seqL: [], idx: 0, prevSeq: [], char: 'arun', charPref: 'alt', uMood: false, uEnergy: false };
 var CHARS = {
   asha: { label: 'Asha', top: '#C8323C', legs: '#B22C37', skin: '#F1C7A2', hair: '#2C3C93', mat: '#2F3F8F', long: true, leaf: '#BCCBEA', leaf2: '#92A8D8' },
   arun: { label: 'Arun', top: '#7DA877', legs: '#2E6E78', skin: '#EFBD95', hair: '#7A4A2E', mat: '#3D6F7A', long: false, leaf: '#C3DBB8', leaf2: '#92BD8A' }
@@ -1010,24 +1021,60 @@ function chooseVerse() {
   state.verse = pick; state.seenV.push(pick.src);
 }
 
+/* A logically ordered arc of six postures. Each stage lists candidate poses in the same body position or a natural next one
+   (seat, then hands and knees, then belly, then back; or standing, then balance, then floor), and mood and energy pick within it. */
+var SEQS = {
+  low: [
+    { l: 'Settle', p: ['sukhasana', 'vajrasana', 'dandasana'] },
+    { l: 'Soften', p: ['paschimottanasana', 'baddha', 'dandasana'] },
+    { l: 'Mobilise', p: ['catcow', 'balasana'] },
+    { l: 'Release', p: ['sphinx', 'bhujanga', 'balasana'] },
+    { l: 'Restore', p: ['apanasana', 'setu', 'matsyasana', 'halasana', 'viparita'] },
+    { l: 'Rest', p: ['savasana', 'viparita'] }
+  ],
+  steady: [
+    { l: 'Arrive', p: ['tadasana', 'urdhva', 'sukhasana'] },
+    { l: 'Warm up', p: ['sidebend', 'ardhauttan', 'uttanasana', 'urdhva', 'catcow'] },
+    { l: 'Build', p: ['virabhadra', 'vira1', 'trikonasana', 'anjaneyasana', 'downdog', 'utkatasana'] },
+    { l: 'Balance', p: ['vriksha', 'ardhachandra', 'vira3', 'malasana', 'goddess'] },
+    { l: 'Release', p: ['bhujanga', 'sphinx', 'setu', 'salabhasana', 'matsyasana', 'paschimottanasana'] },
+    { l: 'Rest', p: ['savasana', 'balasana', 'apanasana'] }
+  ],
+  high: [
+    { l: 'Rise', p: ['urdhva', 'tadasana', 'sidebend', 'ardhauttan'] },
+    { l: 'Activate', p: ['downdog', 'plank', 'uttanasana'] },
+    { l: 'Build', p: ['virabhadra', 'vira1', 'utkatasana', 'goddess', 'parsvakonasana', 'trikonasana', 'anjaneyasana'] },
+    { l: 'Peak', p: ['vira3', 'ardhachandra', 'star', 'navasana', 'vriksha'] },
+    { l: 'Counter', p: ['urdhvamukha', 'ustrasana', 'bhujanga', 'setu', 'backbend', 'salabhasana'] },
+    { l: 'Rest', p: ['savasana', 'balasana', 'paschimottanasana', 'apanasana'] }
+  ]
+};
+
 function choosePose() {
-  var keys = Object.keys(POSES);
-  var scored = keys.map(function (k) {
-    var p = POSES[k], s = 0.4;
-    state.moods.forEach(function (m, i) { if (p.m.indexOf(m) !== -1) s += i === 0 ? 2.2 : 1.8; });
-    var e = state.energy === 'steady' ? 'mid' : state.energy;
-    if (p.e.indexOf(e) !== -1) s += p.e[0] === e ? 3.4 : 2.4;
-    else if (state.energy === 'steady' && p.e.indexOf('low') !== -1 && p.e.indexOf('high') !== -1) s += 1;
-    return { k: k, s: s };
+  var tmpl = SEQS[state.energy] || SEQS.steady, used = [], seq = [], labels = [];
+  var e = state.energy === 'steady' ? 'mid' : state.energy;
+  tmpl.forEach(function (stage, si) {
+    var cands = stage.p.filter(function (k) { return used.indexOf(k) === -1 && POSES[k]; }).map(function (k, pi) {
+      var p = POSES[k], s = 0.5;
+      state.moods.forEach(function (m, i) { if (p.m.indexOf(m) !== -1) s += i === 0 ? 2.2 : 1.8; });
+      if (p.e.indexOf(e) !== -1) s += p.e[0] === e ? 1.5 : 1;
+      if (si === tmpl.length - 1 && pi === 0) s += 1.5;
+      if (state.prevSeq.indexOf(k) !== -1) s *= 0.45;
+      return { k: k, s: s };
+    });
+    if (!cands.length) return;
+    cands.sort(function (a, b) { return b.s - a.s; });
+    var top = cands.slice(0, 3);
+    var pick = weightedPick(top, top.map(function (c) { return c.s * c.s; })).k;
+    used.push(pick); seq.push(pick); labels.push(stage.l);
   });
-  var recent = state.seenP.slice(-12);
-  var fresh = scored.filter(function (c) { return recent.indexOf(c.k) === -1 && c.k !== state.pose; });
-  if (!fresh.length) fresh = scored.filter(function (c) { return c.k !== state.pose; });
-  fresh.sort(function (a, b) { return b.s - a.s; });
-  var top = fresh.slice(0, 6);
-  var pick = weightedPick(top, top.map(function (c) { return c.s * c.s; })).k;
-  state.pose = pick; state.seenP.push(pick);
+  state.seq = seq; state.seqL = labels; state.idx = 0; state.prevSeq = seq.slice();
+  state.pose = seq[0];
   pickChar();
+}
+function setPoseIdx(i) {
+  state.idx = (i + state.seq.length) % state.seq.length; state.pose = state.seq[state.idx];
+  renderPose();
 }
 
 /* ---------- Rendering ---------- */
@@ -1047,16 +1094,20 @@ function verseHTML() {
 }
 
 function poseHTML() {
-  var pose = POSES[state.pose];
-  return '<div class="pose-a">' +
+  var pose = POSES[state.pose], n = state.seq.length;
+  var strip = '<div class="seq" role="group" aria-label="Your sequence of ' + n + ' postures">' + state.seq.map(function (k, i) {
+    return '<button type="button" class="seqbtn' + (i === state.idx ? ' on' : '') + '" data-act="goto" data-i="' + i + '" aria-pressed="' + (i === state.idx) + '" title="' + esc(POSES[k].en) + '">' +
+      '<small>' + (i + 1) + ' · ' + state.seqL[i] + '</small><span>' + esc(POSES[k].en) + '</span></button>';
+  }).join('') + '</div>';
+  return strip + '<div class="pose-a">' +
     '<div class="stage-wrap"><svg id="stage" viewBox="0 0 400 250" role="img" aria-label="Animated figure showing ' + esc(pose.en) + '"></svg></div>' +
     '<div class="pose-title"><h2>' + esc(pose.name) + '</h2><span>' + esc(pose.en) + '</span></div>' +
     '<div class="caption-row"><p class="caption" id="caption"></p><button type="button" class="btn secondary sm" id="playbtn">Pause</button></div>' +
     '<div class="dots" id="dots" aria-hidden="true"></div></div>' +
-    '<div class="pose-b"><p class="eyebrow">Your posture</p>' +
+    '<div class="pose-b"><p class="eyebrow">Pose ' + (state.idx + 1) + ' of ' + n + ' · ' + esc(state.seqL[state.idx]) + '</p>' +
     '<ol class="steps">' + pose.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
     '<p class="note"><b>Go gently.</b> ' + esc(pose.note) + '</p>' +
-    '<button type="button" class="btn link" data-act="pose" data-roll>Show another posture</button></div>';
+    '<div class="links"><button type="button" class="btn link" data-act="next" data-roll>' + (state.idx === n - 1 ? 'Start again' : 'Next pose') + '</button><button type="button" class="btn link" data-act="pose" data-roll>New sequence</button></div></div>';
 }
 
 function flash(card) { card.classList.remove('enter'); void card.offsetWidth; card.classList.add('enter'); }
@@ -1083,7 +1134,7 @@ function renderPose() {
 
 function renderAll() {
   $('#results').innerHTML =
-    '<div class="result-head"><h2 class="summary" id="summary"></h2><button type="button" class="btn secondary" data-act="both" data-roll>Show me another verse and posture</button></div>' +
+    '<div class="result-head"><h2 class="summary" id="summary"></h2><button type="button" class="btn secondary" data-act="both" data-roll>Show me another verse and sequence</button></div>' +
     '<div class="result"><article class="verse" id="verse-card"></article><article class="card-sand" id="pose-card"></article></div>';
   $('#summary').innerHTML = summaryHTML();
   rollAll($('#results'));
@@ -1163,6 +1214,8 @@ function buildControls() {
     var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.dataset.act;
     if (act === 'verse') { chooseVerse(); renderVerse(); }
+    else if (act === 'goto') { setPoseIdx(+b.dataset.i); }
+    else if (act === 'next') { setPoseIdx(state.idx + 1); }
     else if (act === 'pose') { choosePose(); renderPose(); }
     else { chooseVerse(); choosePose(); renderVerse(); renderPose(); }
   });
@@ -1183,7 +1236,7 @@ window.addEventListener('hashchange', function () {
 });
 
 buildControls();
-$('#count').textContent = 'Verses and postures chosen to match you, never the same twice in a row.';
+$('#count').textContent = 'A verse and a sequence of six postures chosen to match you, never the same twice in a row.';
 function randomStart() {
   var ids = MOODS.map(function (m) { return m.id; }), a = ids[rnd(ids.length)], moods = [a];
   if (Math.random() < 0.7) { var b = ids[rnd(ids.length)]; if (b !== a) moods.push(b); }
